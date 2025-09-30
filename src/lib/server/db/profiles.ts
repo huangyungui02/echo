@@ -1,6 +1,6 @@
 import { db } from './index';
-import { profiles } from './schema';
-import { eq } from 'drizzle-orm';
+import { follows, profiles } from './schema';
+import { and, count, eq, sql } from 'drizzle-orm';
 
 export async function createProfile(userId: string, name: string) {
   return await db.insert(profiles).values({
@@ -30,4 +30,53 @@ export async function addSoulValue(userId: string, value: number) {
   const newSoulValue = profile.soulValue + value;
   await updateProfile(userId, { soulValue: newSoulValue });
   return newSoulValue;
+}
+
+export async function follow(followerId: string, followingId: string) {
+  if (followerId === followingId) throw new Error('不能关注自己');
+
+  const [{ value: exists }] = await db
+    .select({ value: count() })
+    .from(follows)
+    .where(and(eq(follows.followerId, followerId), eq(follows.followingId, followingId)));
+
+  if (exists > 0) return { ok: true, created: false } as const;
+
+  await db.insert(follows).values({ followerId, followingId });
+  await db
+    .update(profiles)
+    .set({ followersCount: sql`${profiles.followersCount.name} + 1` })
+    .where(eq(profiles.id, followingId));
+  return { ok: true, created: true } as const;
+}
+
+export async function unfollow(followerId: string, followingId: string) {
+  await db
+    .delete(follows)
+    .where(and(eq(follows.followerId, followerId), eq(follows.followingId, followingId)));
+  await db
+    .update(profiles)
+    .set({
+      followersCount: sql`${profiles.followersCount.name} - 1`
+    })
+    .where(eq(profiles.id, followingId));
+  return { ok: true } as const;
+}
+
+export async function listFollowing(userId: string) {
+  const rows = await db
+    .select({ id: profiles.id, name: profiles.name, avatarUrl: profiles.avatarUrl })
+    .from(follows)
+    .innerJoin(profiles, eq(follows.followingId, profiles.id))
+    .where(eq(follows.followerId, userId));
+  return rows;
+}
+
+export async function listFollowers(userId: string) {
+  const rows = await db
+    .select({ id: profiles.id, name: profiles.name, avatarUrl: profiles.avatarUrl })
+    .from(follows)
+    .innerJoin(profiles, eq(follows.followerId, profiles.id))
+    .where(eq(follows.followingId, userId));
+  return rows;
 }

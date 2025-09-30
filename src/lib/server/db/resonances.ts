@@ -1,15 +1,23 @@
 import { db } from './index';
-import { resonances } from './schema';
-import { eq, desc, and } from 'drizzle-orm';
+import { resonances, thoughts } from './schema';
+import { eq, desc, and, sql } from 'drizzle-orm';
 
-export async function createResonance(userId: string, thoughtId: string): Promise<void> {
+export async function createResonance(userId: string, thoughtId: string) {
   await db.insert(resonances).values({ userId, thoughtId });
+  await db
+    .update(thoughts)
+    .set({ resonanceCount: sql`${thoughts.resonanceCount.name} + 1` })
+    .where(eq(thoughts.id, thoughtId));
 }
 
-export async function deleteResonance(userId: string, thoughtId: string): Promise<void> {
+export async function deleteResonance(userId: string, thoughtId: string) {
   await db
     .delete(resonances)
     .where(and(eq(resonances.userId, userId), eq(resonances.thoughtId, thoughtId)));
+  await db
+    .update(thoughts)
+    .set({ resonanceCount: sql`${thoughts.resonanceCount.name} - 1` })
+    .where(eq(thoughts.id, thoughtId));
 }
 
 export async function getResonancesByUserId(userId: string) {

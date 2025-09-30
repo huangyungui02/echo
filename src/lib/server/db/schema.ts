@@ -2,6 +2,7 @@ import {
   index,
   integer,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uuid,
@@ -14,8 +15,10 @@ export const profiles = pgTable('profiles', {
   id: uuid('id').primaryKey(),
   name: varchar('name', { length: 50 }).notNull(),
   avatarUrl: varchar('avatar_url', { length: 255 }),
-  bio: text('bio'),
+  soulPortrait: text('soul_portrait'),
   soulValue: integer('soul_value').default(0).notNull(),
+  followersCount: integer('followers_count').default(0).notNull(),
+  followingCount: integer('following_count').default(0).notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp('updated_at', { withTimezone: true })
     .defaultNow()
@@ -32,6 +35,8 @@ export const thoughts = pgTable(
     tags: varchar('tags', { length: 64 }).array().default([]),
     score: integer('score').default(0),
     title: varchar('title', { length: 255 }),
+    resonanceCount: integer('resonance_count').default(0),
+    echoCount: integer('echo_count').default(0),
     userId: uuid('user_id')
       .references(() => profiles.id, { onDelete: 'cascade' })
       .notNull(),
@@ -79,10 +84,30 @@ export const echoes = pgTable(
   (table) => [index().on(table.userId), index().on(table.thoughtId)]
 );
 
+export const follows = pgTable(
+  'follows',
+  {
+    followerId: uuid('follower_id')
+      .references(() => profiles.id, { onDelete: 'cascade' })
+      .notNull(),
+    followingId: uuid('following_id')
+      .references(() => profiles.id, { onDelete: 'cascade' })
+      .notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull()
+  },
+  (table) => [
+    primaryKey({ name: 'follows_pkey', columns: [table.followerId, table.followingId] }),
+    index('follows_follower_idx').on(table.followerId),
+    index('follows_following_idx').on(table.followingId)
+  ]
+);
+
 export const profilesRelations = relations(profiles, ({ many }) => ({
   thoughts: many(thoughts),
   resonances: many(resonances),
-  echoes: many(echoes)
+  echoes: many(echoes),
+  following: many(follows, { relationName: 'follower' }),
+  followers: many(follows, { relationName: 'following' })
 }));
 
 export const thoughtsRelations = relations(thoughts, ({ one, many }) => ({
@@ -113,5 +138,18 @@ export const echoesRelations = relations(echoes, ({ one }) => ({
   thought: one(thoughts, {
     fields: [echoes.thoughtId],
     references: [thoughts.id]
+  })
+}));
+
+export const followsRelations = relations(follows, ({ one }) => ({
+  follower: one(profiles, {
+    fields: [follows.followerId],
+    references: [profiles.id],
+    relationName: 'follower'
+  }),
+  following: one(profiles, {
+    fields: [follows.followingId],
+    references: [profiles.id],
+    relationName: 'following'
   })
 }));

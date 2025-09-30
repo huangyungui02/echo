@@ -21,6 +21,21 @@ export async function postprocessThought(thoughtId: string) {
   await db.update(thoughts).set(thought).where(eq(thoughts.id, thoughtId));
 }
 
+export async function getThoughtsByUserId(userId: string) {
+  return await db
+    .select({
+      id: thoughts.id,
+      content: thoughts.content,
+      title: thoughts.title,
+      tags: thoughts.tags,
+      resonanceCount: thoughts.resonanceCount,
+      echoCount: thoughts.echoCount,
+      updatedAt: thoughts.updatedAt
+    })
+    .from(thoughts)
+    .where(eq(thoughts.userId, userId));
+}
+
 export async function createThought(userId: string, content: string) {
   const res = await db.insert(thoughts).values({ userId, content }).returning();
   if (res[0]) {

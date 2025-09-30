@@ -4,6 +4,7 @@
   import MessageCard, { type Message } from './message-card.svelte';
   import Sender from './sender.svelte';
   import { messages2History } from './utils';
+  import { Separator } from '$lib/components/ui/separator';
 
   let messages: Message[] = $state([
     {
@@ -16,33 +17,6 @@
 
   // 右侧聚合展示的碎片
   let fragments: ResonanceFragment[] = $state([]);
-  // mock fragments:
-  // let fragments: ResonanceFragment[] = $state([
-  //   {
-  //     id: '1',
-  //     content: '有时候，孤独也是一种自由。',
-  //     author: '小明',
-  //     authorId: 'user1',
-  //     authorAvatarUrl: '',
-  //     resonanceScore: 92
-  //   },
-  //   {
-  //     id: '2',
-  //     content: '每当夜深人静时，我总会思考人生的意义。',
-  //     author: '小红',
-  //     authorId: 'user2',
-  //     authorAvatarUrl: '',
-  //     resonanceScore: 87
-  //   },
-  //   {
-  //     id: '3',
-  //     content: '和朋友的聊天让我感到温暖。',
-  //     author: '小刚',
-  //     authorId: 'user3',
-  //     authorAvatarUrl: '',
-  //     resonanceScore: 78
-  //   }
-  // ]);
 
   function upsertFragments(newOnes: ResonanceFragment[]) {
     fragments = [...newOnes, ...fragments];
@@ -59,7 +33,7 @@
     messages.push(newAIMessage);
 
     try {
-      const res = await fetch('/api/agent', {
+      const res = await fetch('/api/chat', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -116,9 +90,9 @@
   }
 </script>
 
-<div class="flex h-screen">
+<div class="flex h-full">
   <!-- 左侧：聊天区 -->
-  <div class="flex min-w-0 flex-1 flex-col border-r">
+  <div class="flex min-w-0 flex-1 flex-col">
     <div class="flex-1 overflow-hidden p-6">
       <ScrollArea class="h-full">
         <div class="flex flex-col gap-4 p-4">
@@ -132,6 +106,8 @@
       <Sender onSend={handleSendMessage} />
     </div>
   </div>
+
+  <Separator orientation="vertical" />
 
   <!-- 右侧：碎片列表 -->
   <div class="w-[300px]">

@@ -154,7 +154,7 @@
 <!-- 其他页面显示侧边栏 -->
 <SidebarProvider>
   {@render sidebar()}
-  <main class="mx-auto h-screen max-w-4xl flex-1 overflow-auto px-4">
+  <main class="mx-auto h-screen max-w-4xl flex-1 overflow-auto p-10">
     {@render children?.()}
   </main>
 </SidebarProvider>

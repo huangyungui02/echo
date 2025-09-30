@@ -1,5 +1,4 @@
 <script lang="ts">
-  import type { ResonanceWithRelations } from '$lib/types/models';
   import { Tabs, TabsList, TabsTrigger, TabsContent } from '$lib/components/ui/tabs';
   import StartSpeech, { type StartSpeechProps } from './start-speech.svelte';
   import StarTrail, { type StarTrailProps } from './star-trail.svelte';

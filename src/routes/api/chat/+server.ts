@@ -1,4 +1,4 @@
-import { chatWithAgent } from '$lib/server/ai/agent';
+import { chatWithAgent } from '$lib/server/ai/chat';
 import type { RequestHandler } from './$types';
 import { json } from '@sveltejs/kit';
 
