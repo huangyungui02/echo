@@ -20,6 +20,7 @@
     DropdownMenuSeparator,
     DropdownMenuTrigger
   } from '$lib/components/ui/dropdown-menu';
+  import { ModeWatcher } from 'mode-watcher';
 
   let { data, children } = $props();
   let { session, supabase, profile } = $derived(data);
@@ -153,6 +154,7 @@
 
 <!-- 其他页面显示侧边栏 -->
 <SidebarProvider>
+  <ModeWatcher />
   {@render sidebar()}
   <main class="mx-auto h-screen max-w-4xl flex-1 overflow-auto p-10">
     {@render children?.()}
