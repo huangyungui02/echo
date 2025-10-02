@@ -47,6 +47,10 @@ export async function createThought(userId: string, content: string) {
   }
 }
 
+export async function deleteThought(userId: string, thoughtId: string) {
+  await db.delete(thoughts).where(and(eq(thoughts.id, thoughtId), eq(thoughts.userId, userId)));
+}
+
 export async function matchThoughts({
   query,
   userId,

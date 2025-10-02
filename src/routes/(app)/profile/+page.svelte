@@ -1,12 +1,14 @@
 <script lang="ts">
   let { data } = $props();
-  let { profile, thoughts } = data;
+  let { profile, thoughts, resonances } = data;
 
   import * as Avatar from '$lib/components/ui/avatar';
   import * as Card from '$lib/components/ui/card';
-  import { Badge } from '$lib/components/ui/badge';
   import { Button } from '$lib/components/ui/button';
-  import { UserPlus, Ellipsis, Sparkles, Disc2 } from '@lucide/svelte';
+  import { Tabs, TabsList, TabsTrigger, TabsContent } from '$lib/components/ui/tabs';
+  import ResonanceFragment from './resonance-fragment.svelte';
+  import SoulFragment from './soul-fragment.svelte';
+  import { UserPlus } from '@lucide/svelte';
 </script>
 
 {#snippet soulPortrait()}
@@ -27,48 +29,6 @@
   </div>
 {/snippet}
 
-{#snippet soulFragments()}
-  <div class="flex w-full flex-col items-center gap-6">
-    <span class="text-lg font-medium">灵魂碎片 {thoughts.length}</span>
-    {#each thoughts as thought}
-      <Card.Root class="w-full">
-        <Card.Header>
-          <!-- <Card.Title>{thought.title}</Card.Title> -->
-          <div class="flex w-full items-center justify-between">
-            <span class="text-lg font-medium">{thought.title}</span>
-            <div class="flex items-center gap-4">
-              <span class="text-muted-foreground">{thought.updatedAt.toLocaleDateString()}</span>
-              <Ellipsis class="h-5 w-5" />
-            </div>
-          </div>
-        </Card.Header>
-        <Card.Content>
-          <span>{thought.content}</span>
-        </Card.Content>
-        <Card.Footer>
-          <div class="flex w-full items-center justify-between">
-            <div class="flex items-center gap-2">
-              {#each thought.tags || [] as tag}
-                <Badge variant="secondary">{tag}</Badge>
-              {/each}
-            </div>
-            <div class="flex items-center gap-4">
-              <div class="flex items-center gap-2">
-                <Sparkles class="h-5 w-5" />
-                <span class="font-medium">{thought.resonanceCount}</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <Disc2 class="h-5 w-5" />
-                <span class="font-medium">{thought.echoCount}</span>
-              </div>
-            </div>
-          </div>
-        </Card.Footer>
-      </Card.Root>
-    {/each}
-  </div>
-{/snippet}
-
 <div class="font-demo flex flex-col items-center gap-10">
   <div class="flex flex-col items-center justify-center gap-6">
     <Avatar.Root class="h-20 w-20">
@@ -80,30 +40,43 @@
     </div>
   </div>
 
-  <div class="flex w-full justify-between">
-    <div class="flex flex-row items-center justify-center gap-10">
-      <div class="flex flex-col items-center justify-center gap-1">
-        <span class="text-xl font-semibold">{profile.followingCount}</span>
-        <span class="text-sm">关注</span>
-      </div>
-      <div class="flex flex-col items-center justify-center gap-1">
-        <span class="text-xl font-semibold">{profile.followersCount}</span>
-        <span class="text-sm">被关注</span>
-      </div>
-      <div class="flex flex-col items-center justify-center gap-1">
-        <span class="text-xl font-semibold">{profile.soulValue}</span>
-        <span class="text-sm">灵魂值</span>
-      </div>
+  <div class="flex flex-row items-center justify-center gap-12">
+    <div class="flex flex-col items-center justify-center gap-1">
+      <span class="text-xl font-semibold">{profile.followingCount}</span>
+      <span class="text-sm">关注</span>
     </div>
-    <div class="flex items-center justify-center gap-4">
-      <span class="text-muted-foreground">ID: {profile.id}</span>
-      <Button>
-        <UserPlus class="h-5 w-5" />
-        关注
-      </Button>
+    <div class="flex flex-col items-center justify-center gap-1">
+      <span class="text-xl font-semibold">{profile.followersCount}</span>
+      <span class="text-sm">被关注</span>
+    </div>
+    <div class="flex flex-col items-center justify-center gap-1">
+      <span class="text-xl font-semibold">{profile.soulValue}</span>
+      <span class="text-sm">灵魂值</span>
     </div>
   </div>
 
+  <div class="flex w-full items-center justify-center gap-12">
+    <span class="text-muted-foreground">ID: {profile.id}</span>
+    <Button>
+      <UserPlus class="h-5 w-5" />
+      关注
+    </Button>
+  </div>
+
   {@render soulPortrait()}
-  {@render soulFragments()}
+
+  <div class="w-full">
+    <Tabs value="thoughts" class="w-full space-y-4">
+      <TabsList class="grid w-full grid-cols-2">
+        <TabsTrigger value="thoughts">灵魂碎片</TabsTrigger>
+        <TabsTrigger value="resonances">共鸣碎片</TabsTrigger>
+      </TabsList>
+      <TabsContent value="thoughts">
+        <SoulFragment {thoughts} />
+      </TabsContent>
+      <TabsContent value="resonances">
+        <ResonanceFragment {resonances} />
+      </TabsContent>
+    </Tabs>
+  </div>
 </div>

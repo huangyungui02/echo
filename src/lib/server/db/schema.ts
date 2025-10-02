@@ -35,8 +35,8 @@ export const thoughts = pgTable(
     tags: varchar('tags', { length: 64 }).array().default([]),
     score: integer('score').default(0),
     title: varchar('title', { length: 255 }),
-    resonanceCount: integer('resonance_count').default(0),
-    echoCount: integer('echo_count').default(0),
+    resonanceCount: integer('resonance_count').default(0).notNull(),
+    echoCount: integer('echo_count').default(0).notNull(),
     userId: uuid('user_id')
       .references(() => profiles.id, { onDelete: 'cascade' })
       .notNull(),

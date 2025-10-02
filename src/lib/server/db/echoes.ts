@@ -3,11 +3,11 @@ import { echoes, thoughts } from './schema';
 import { eq, desc, sql, and } from 'drizzle-orm';
 
 export async function createEcho(userId: string, thoughtId: string, content: string) {
-  const [row] = await db.insert(echoes).values({ userId, thoughtId, content }).returning();
   await db
     .update(thoughts)
-    .set({ echoCount: sql`${thoughts.echoCount.name} + 1` })
+    .set({ echoCount: sql`${thoughts.echoCount} + 1` })
     .where(eq(thoughts.id, thoughtId));
+  const [row] = await db.insert(echoes).values({ userId, thoughtId, content }).returning();
   return row;
 }
 

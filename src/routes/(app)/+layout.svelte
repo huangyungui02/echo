@@ -39,12 +39,6 @@
       icon: Lightbulb
     },
     {
-      href: '/resonance',
-      title: '共鸣',
-      subtitle: '遇见同频的灵魂',
-      icon: Heart
-    },
-    {
       href: '/profile',
       title: '心舍',
       subtitle: '你的灵魂之所',

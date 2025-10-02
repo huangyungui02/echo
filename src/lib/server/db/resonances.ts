@@ -23,11 +23,13 @@ export async function deleteResonance(userId: string, thoughtId: string) {
 export async function getResonancesByUserId(userId: string) {
   return await db.query.resonances.findMany({
     with: {
-      user: {
-        columns: { id: true, name: true, avatarUrl: true }
-      },
       thought: {
-        columns: { id: true, title: true, content: true, tags: true, updatedAt: true }
+        columns: { id: true, title: true, content: true, tags: true, updatedAt: true },
+        with: {
+          user: {
+            columns: { id: true, name: true, avatarUrl: true }
+          }
+        }
       }
     },
     where: eq(resonances.userId, userId),
