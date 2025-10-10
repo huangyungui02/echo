@@ -4,23 +4,17 @@
   import MessageCard, { type Message } from './message-card.svelte';
   import Sender from './sender.svelte';
   import { messages2History } from './utils';
-  import { Separator } from '$lib/components/ui/separator';
 
   let messages: Message[] = $state([
     {
       id: 'welcome',
-      text: '欢迎来到星海。在这里，你可以与我分享你的内心世界，我会为你寻找共鸣的灵魂。请告诉我，今天你想聊什么？',
+      text: '欢迎来到星海。在这里，你可以与我分享你的内心世界，我会为你寻找共鸣的灵魂。',
       role: 'system',
       timestamp: new Date()
     }
   ]);
 
-  // 右侧聚合展示的碎片
-  let fragments: ResonanceFragment[] = $state([]);
-
-  function upsertFragments(newOnes: ResonanceFragment[]) {
-    fragments = [...newOnes, ...fragments];
-  }
+  let streaming: boolean = $state(false);
 
   async function aiRespond() {
     const history = messages2History(messages);
@@ -33,6 +27,7 @@
     messages.push(newAIMessage);
 
     try {
+      streaming = true;
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: {
@@ -58,19 +53,31 @@
             const relatedThoughts = JSON.parse(jsonStr);
             const incoming: ResonanceFragment[] = relatedThoughts.map((thought: any) => ({
               id: thought.thoughtId,
+              title: thought.title,
+              tags: thought.tags,
               content: thought.content,
               author: thought.userName,
               authorId: thought.userId,
               authorAvatarUrl: thought.userAvatarUrl || '',
-              resonanceScore: Math.round(thought.similarity * 100)
+              resonanceScore: Math.round(thought.similarity * 100),
+              isResonated: thought.isResonated,
+              updatedAt: thought.updatedAt
             }));
-            upsertFragments(incoming);
+            // 将碎片作为一条特殊的 assistant 消息插入
+            messages.push({
+              id: (Date.now() + 2).toString(),
+              text: '',
+              role: 'assistant',
+              timestamp: new Date(),
+              fragments: incoming
+            });
           } else {
             messages[messages.length - 1].text += chunk;
           }
         }
       } finally {
         reader.releaseLock();
+        streaming = false;
       }
     } catch (error) {
       console.error('AI 回复错误:', error);
@@ -90,40 +97,17 @@
   }
 </script>
 
-<div class="flex h-full">
-  <!-- 左侧：聊天区 -->
-  <div class="flex min-w-0 flex-1 flex-col">
-    <div class="flex-1 overflow-hidden p-6">
-      <ScrollArea class="h-full">
-        <div class="flex flex-col gap-4 p-4">
-          {#each messages as message (message.id)}
-            <MessageCard {message} />
-          {/each}
-        </div>
-      </ScrollArea>
-    </div>
-    <div class="sticky bottom-0 border-t bg-background p-6">
-      <Sender onSend={handleSendMessage} />
-    </div>
+<div class="flex h-full flex-col gap-4">
+  <div class="flex-1 overflow-hidden">
+    <ScrollArea class="h-full">
+      <div class="flex flex-col gap-4 p-4">
+        {#each messages as message (message.id)}
+          <MessageCard {message} />
+        {/each}
+      </div>
+    </ScrollArea>
   </div>
-
-  <Separator orientation="vertical" />
-
-  <!-- 右侧：碎片列表 -->
-  <div class="w-[300px]">
-    <div class="h-full p-4">
-      <div class="mb-2 px-2 text-sm font-medium text-muted-foreground">相关碎片</div>
-      <ScrollArea class="h-[calc(100vh-64px)]">
-        <div class="space-y-3">
-          {#if fragments.length === 0}
-            <div class="text-xs text-muted-foreground">暂无碎片，发送消息以开始探索。</div>
-          {:else}
-            {#each fragments as fragment (fragment.id)}
-              <FragmentCard {fragment} />
-            {/each}
-          {/if}
-        </div>
-      </ScrollArea>
-    </div>
+  <div class="sticky bottom-0">
+    <Sender onSend={handleSendMessage} />
   </div>
 </div>

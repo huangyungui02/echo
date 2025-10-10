@@ -14,7 +14,7 @@ export const GET: RequestHandler = async ({ params }) => {
   const data: Echo[] = res.map((echo) => ({
     id: echo.id,
     content: echo.content,
-    createdAt: echo.createdAt,
+    createdAt: echo.createdAt.toISOString(),
     userName: echo.user.name,
     userId: echo.user.id,
     userAvatarUrl: echo.user.avatarUrl

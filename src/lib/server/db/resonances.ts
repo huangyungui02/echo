@@ -6,7 +6,7 @@ export async function createResonance(userId: string, thoughtId: string) {
   await db.insert(resonances).values({ userId, thoughtId });
   await db
     .update(thoughts)
-    .set({ resonanceCount: sql`${thoughts.resonanceCount.name} + 1` })
+    .set({ resonanceCount: sql`${thoughts.resonanceCount} + 1` })
     .where(eq(thoughts.id, thoughtId));
 }
 
@@ -16,7 +16,7 @@ export async function deleteResonance(userId: string, thoughtId: string) {
     .where(and(eq(resonances.userId, userId), eq(resonances.thoughtId, thoughtId)));
   await db
     .update(thoughts)
-    .set({ resonanceCount: sql`${thoughts.resonanceCount.name} - 1` })
+    .set({ resonanceCount: sql`${thoughts.resonanceCount} - 1` })
     .where(eq(thoughts.id, thoughtId));
 }
 

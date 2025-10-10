@@ -7,7 +7,8 @@ import {
   timestamp,
   uuid,
   varchar,
-  vector
+  vector,
+  unique
 } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 
@@ -65,7 +66,10 @@ export const resonances = pgTable(
       .notNull()
       .$onUpdateFn(() => new Date())
   },
-  (table) => [index().on(table.userId)]
+  (table) => [
+    index().on(table.userId),
+    unique('resonances_user_thought_unique').on(table.userId, table.thoughtId)
+  ]
 );
 
 export const echoes = pgTable(

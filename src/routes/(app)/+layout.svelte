@@ -1,33 +1,24 @@
 <script lang="ts">
   import { goto, invalidate } from '$app/navigation';
   import { onMount } from 'svelte';
-  import { Sparkles, Heart, Lightbulb, User, LogOut, Settings, ChevronUp } from '@lucide/svelte';
-  import {
-    SidebarProvider,
-    Sidebar,
-    SidebarHeader,
-    SidebarFooter,
-    SidebarContent,
-    SidebarMenu,
-    SidebarMenuItem,
-    SidebarMenuButton
-  } from '$lib/components/ui/sidebar';
+  import { Sparkles, Lightbulb, User, LogOut, Settings, ChevronUp, Pencil } from '@lucide/svelte';
+  import * as Sidebar from '$lib/components/ui/sidebar';
   import { Avatar, AvatarImage, AvatarFallback } from '$lib/components/ui/avatar';
-  import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger
-  } from '$lib/components/ui/dropdown-menu';
+  import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
   import { ModeWatcher } from 'mode-watcher';
+  import type { LayoutProps } from './$types';
+  import { userState } from './shared.svelte';
 
-  let { data, children } = $props();
-  let { session, supabase, profile } = $derived(data);
+  let { data, children }: LayoutProps = $props();
+  let { session, supabase, userInfo } = data;
+
+  userState.id = userInfo.id;
+  userState.name = userInfo.name;
+  userState.avatarUrl = userInfo.avatarUrl;
 
   const menuItems = [
     {
-      href: '/ai',
+      href: '/star-sea',
       title: '星海',
       subtitle: '与AI对话，探索共鸣',
       icon: Sparkles
@@ -36,7 +27,7 @@
       href: '/inspiration',
       title: '灵感',
       subtitle: '表达真实的自己',
-      icon: Lightbulb
+      icon: Pencil
     },
     {
       href: '/profile',
@@ -64,15 +55,15 @@
 </script>
 
 {#snippet sidebar()}
-  <Sidebar variant="sidebar">
-    <SidebarHeader class="p-6">
+  <Sidebar.Root variant="sidebar">
+    <Sidebar.Header class="p-6">
       <h1 class="text-2xl font-medium text-foreground">Echo</h1>
-    </SidebarHeader>
-    <SidebarContent class="p-6">
-      <SidebarMenu>
+    </Sidebar.Header>
+    <Sidebar.Content class="p-6">
+      <Sidebar.Menu>
         {#each menuItems as item (item.href)}
-          <SidebarMenuItem>
-            <SidebarMenuButton
+          <Sidebar.MenuItem>
+            <Sidebar.MenuButton
               onclick={() => (currentView = item.href)}
               class="h-auto w-full p-4 {currentView === item.href
                 ? 'bg-sidebar-accent text-sidebar-accent-foreground'
@@ -87,14 +78,14 @@
                   </div>
                 </a>
               {/snippet}
-            </SidebarMenuButton>
-          </SidebarMenuItem>
+            </Sidebar.MenuButton>
+          </Sidebar.MenuItem>
         {/each}
-      </SidebarMenu>
-    </SidebarContent>
-    <SidebarFooter>
-      <DropdownMenu>
-        <DropdownMenuTrigger>
+      </Sidebar.Menu>
+    </Sidebar.Content>
+    <Sidebar.Footer>
+      <DropdownMenu.Root>
+        <DropdownMenu.Trigger>
           {#snippet child({ props })}
             <button
               {...props}
@@ -102,12 +93,12 @@
             >
               <Avatar class="h-8 w-8">
                 <AvatarImage
-                  src={profile.avatarUrl || ''}
-                  alt={profile.name || session!.user.email || '用户头像'}
+                  src={userInfo.avatarUrl || ''}
+                  alt={userInfo.name || session!.user.email || '用户头像'}
                 />
                 <AvatarFallback class="text-xs">
-                  {profile.name
-                    ? profile.name.charAt(0).toUpperCase()
+                  {userInfo.name
+                    ? userInfo.name.charAt(0).toUpperCase()
                     : session!.user.email
                       ? session!.user.email.charAt(0).toUpperCase()
                       : 'U'}
@@ -115,42 +106,42 @@
               </Avatar>
               <div class="min-w-0 flex-1 text-left">
                 <div class="truncate text-sm font-medium">
-                  {profile.name || session!.user.email || '未知用户'}
+                  {userInfo.name || session!.user.email || '未知用户'}
                 </div>
                 <div class="text-xs text-muted-foreground">点击查看更多</div>
               </div>
               <ChevronUp class="h-4 w-4 text-muted-foreground" />
             </button>
           {/snippet}
-        </DropdownMenuTrigger>
-        <DropdownMenuContent side="top" align="start" class="w-56">
-          <DropdownMenuItem class="cursor-pointer">
+        </DropdownMenu.Trigger>
+        <DropdownMenu.Content side="top" align="start" class="w-56">
+          <DropdownMenu.Item class="cursor-pointer">
             <User class="mr-2 h-4 w-4" />
             个人资料
-          </DropdownMenuItem>
-          <DropdownMenuItem class="cursor-pointer">
+          </DropdownMenu.Item>
+          <DropdownMenu.Item class="cursor-pointer">
             <Settings class="mr-2 h-4 w-4" />
             设置
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
+          </DropdownMenu.Item>
+          <DropdownMenu.Separator />
+          <DropdownMenu.Item
             onclick={handleSignOut}
             class="cursor-pointer text-red-600 focus:text-red-600"
           >
             <LogOut class="mr-2 h-4 w-4" />
             退出登录
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </SidebarFooter>
-  </Sidebar>
+          </DropdownMenu.Item>
+        </DropdownMenu.Content>
+      </DropdownMenu.Root>
+    </Sidebar.Footer>
+  </Sidebar.Root>
 {/snippet}
 
 <!-- 其他页面显示侧边栏 -->
-<SidebarProvider>
+<Sidebar.Provider>
   <ModeWatcher />
   {@render sidebar()}
   <main class="mx-auto h-screen max-w-4xl flex-1 overflow-auto p-10">
     {@render children?.()}
   </main>
-</SidebarProvider>
+</Sidebar.Provider>

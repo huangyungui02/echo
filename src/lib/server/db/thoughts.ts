@@ -1,5 +1,5 @@
 import { db } from './index';
-import { profiles, thoughts } from './schema';
+import { profiles, thoughts, resonances } from './schema';
 import { createEmbedding } from '../ai/embeddings';
 import { createSummary } from '../ai/summary';
 import { sql, cosineDistance, gt, eq, and, desc, not } from 'drizzle-orm';
@@ -36,6 +36,13 @@ export async function getThoughtsByUserId(userId: string) {
     .where(eq(thoughts.userId, userId));
 }
 
+export async function getThoughtsContentByUserId(userId: string) {
+  return await db
+    .select({ content: thoughts.content })
+    .from(thoughts)
+    .where(eq(thoughts.userId, userId));
+}
+
 export async function createThought(userId: string, content: string) {
   const res = await db.insert(thoughts).values({ userId, content }).returning();
   if (res[0]) {
@@ -67,11 +74,17 @@ export async function matchThoughts({
   const results = await db
     .select({
       thoughtId: thoughts.id,
+      title: thoughts.title,
+      tags: thoughts.tags,
       content: thoughts.content,
       similarity,
       userId: profiles.id,
       userName: profiles.name,
-      userAvatarUrl: profiles.avatarUrl
+      userAvatarUrl: profiles.avatarUrl,
+      isResonated: sql<boolean>`EXISTS(
+        SELECT 1 FROM ${resonances} WHERE ${resonances.thoughtId} = ${thoughts.id}
+      )`.as('isResonated'),
+      updatedAt: thoughts.updatedAt
     })
     .from(thoughts)
     .innerJoin(profiles, eq(thoughts.userId, profiles.id))

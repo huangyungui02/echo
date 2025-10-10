@@ -11,7 +11,7 @@ export interface Echo {
   userName: string;
   userAvatarUrl: string | null;
   content: string;
-  createdAt: Date;
+  createdAt: string;
 }
 
 export type CreateEchoResponse = APIResponse<void>;
