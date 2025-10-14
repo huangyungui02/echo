@@ -1,7 +1,7 @@
 import { createEcho, getEchoesByThoughtId } from '$lib/server/db/echoes';
 import type { RequestHandler } from './$types';
 import { json } from '@sveltejs/kit';
-import type { Echo } from '$lib/api/types';
+import type { Echo } from '$lib/types/common';
 
 export const POST: RequestHandler = async ({ request, locals: { user }, params }) => {
   const { content }: { content: string } = await request.json();

@@ -1,4 +1,4 @@
-import type { CreateEchoResponse, GetEchoesByThoughtIdResponse } from './types';
+import type { CreateEchoResponse, GetEchoesByThoughtIdResponse } from '$lib/types/api';
 
 export async function createEcho(thoughtId: string, content: string): Promise<CreateEchoResponse> {
   const response = await fetch(`/api/echo/${thoughtId}`, {

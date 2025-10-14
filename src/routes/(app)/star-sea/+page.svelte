@@ -1,107 +1,65 @@
 <script lang="ts">
   import { ScrollArea } from '$lib/components/ui/scroll-area';
-  import FragmentCard, { type ResonanceFragment } from './fragment-card.svelte';
-  import MessageCard, { type Message } from './message-card.svelte';
-  import Sender from './sender.svelte';
-  import { messages2History } from './utils';
+  import MessageCard from './components/message-card.svelte';
+  import Sender from './components/sender.svelte';
+  import { aiRespond } from '$lib/api/chat';
+  import type { Message } from '$lib/types/common';
+  import type { ChatHistory } from '$lib/types/common';
 
-  let messages: Message[] = $state([
-    {
-      id: 'welcome',
-      text: '欢迎来到星海。在这里，你可以与我分享你的内心世界，我会为你寻找共鸣的灵魂。',
-      role: 'system',
-      timestamp: new Date()
-    }
-  ]);
+  let messages = $state<Message[]>([]);
+  let streaming = $state(false);
 
-  let streaming: boolean = $state(false);
-
-  async function aiRespond() {
-    const history = messages2History(messages);
-    const newAIMessage: Message = {
-      id: (Date.now() + 1).toString(),
-      text: '',
-      role: 'assistant',
-      timestamp: new Date()
-    };
-    messages.push(newAIMessage);
-
-    try {
-      streaming = true;
-      const res = await fetch('/api/chat', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ data: history })
-      });
-      if (!res.ok) {
-        throw new Error(`HTTP error! status: ${res.status}`);
-      }
-      if (!res.body) {
-        throw new Error('Response body is null');
-      }
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      try {
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          const chunk = decoder.decode(value, { stream: true });
-          if (chunk.startsWith('[Related Thoughts]:')) {
-            const jsonStr = chunk.replace('[Related Thoughts]:', '').trim();
-            const relatedThoughts = JSON.parse(jsonStr);
-            const incoming: ResonanceFragment[] = relatedThoughts.map((thought: any) => ({
-              id: thought.thoughtId,
-              title: thought.title,
-              tags: thought.tags,
-              content: thought.content,
-              author: thought.userName,
-              authorId: thought.userId,
-              authorAvatarUrl: thought.userAvatarUrl || '',
-              resonanceScore: Math.round(thought.similarity * 100),
-              isResonated: thought.isResonated,
-              updatedAt: thought.updatedAt
-            }));
-            // 将碎片作为一条特殊的 assistant 消息插入
-            messages.push({
-              id: (Date.now() + 2).toString(),
-              text: '',
-              role: 'assistant',
-              timestamp: new Date(),
-              fragments: incoming
-            });
-          } else {
-            messages[messages.length - 1].text += chunk;
-          }
+  const messageToHistory = (messages: Message[]): ChatHistory[] => {
+    return messages
+      .filter((msg) => msg.type === 'UserInput' || msg.type === 'Text')
+      .map((msg) => {
+        if (msg.type === 'UserInput') {
+          return {
+            role: 'user',
+            content: msg.content
+          };
+        } else {
+          return {
+            role: 'assistant',
+            content: msg.content
+          };
         }
-      } finally {
-        reader.releaseLock();
-        streaming = false;
+      });
+  };
+
+  async function handleAiRespond() {
+    streaming = true;
+    const history = messageToHistory(messages);
+    await aiRespond(
+      history,
+      (message) => {
+        messages.push(message);
+      },
+      (error) => {
+        messages.push({
+          type: 'Text',
+          content: error
+        });
       }
-    } catch (error) {
-      console.error('AI 回复错误:', error);
-      messages[messages.length - 1].text = '抱歉，AI 回复出现了问题，请稍后重试。';
-    }
+    );
+    streaming = false;
   }
 
   async function handleSendMessage(inputValue: string) {
     const newUserMessage: Message = {
-      id: Date.now().toString(),
-      text: inputValue,
-      role: 'user',
-      timestamp: new Date()
+      type: 'UserInput',
+      content: inputValue
     };
     messages.push(newUserMessage);
-    await aiRespond();
+    await handleAiRespond();
   }
 </script>
 
 <div class="flex h-full flex-col gap-4">
   <div class="flex-1 overflow-hidden">
     <ScrollArea class="h-full">
-      <div class="flex flex-col gap-4 p-4">
-        {#each messages as message (message.id)}
+      <div class="flex flex-col gap-4">
+        {#each messages as message, index (index)}
           <MessageCard {message} />
         {/each}
       </div>

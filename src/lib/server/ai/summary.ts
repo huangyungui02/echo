@@ -30,7 +30,6 @@ interface SummaryResponse {
 }
 
 export async function createSummary(text: string): Promise<SummaryResponse> {
-  // @ts-expect-error - enable_thinking is not yet in the types
   const response = await qwenClient.chat.completions.create({
     model: QWEN_CONFIG.chatModel,
     messages: [
@@ -55,8 +54,7 @@ export async function createSummary(text: string): Promise<SummaryResponse> {
         },
         strict: true
       }
-    },
-    enable_thinking: false
+    }
   });
   const content = response.choices[0].message.content;
   if (!content) {

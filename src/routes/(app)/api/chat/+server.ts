@@ -1,4 +1,4 @@
-import { chatWithAgent } from '$lib/server/ai/chat';
+import { chat } from '$lib/server/ai/agent/chat';
 import type { RequestHandler } from './$types';
 import { json } from '@sveltejs/kit';
 
@@ -6,7 +6,7 @@ export const POST: RequestHandler = async ({ request, locals: { user } }) => {
   try {
     const { data: messages } = await request.json();
 
-    const stream = await chatWithAgent(messages, user!.id);
+    const stream = await chat(messages, user!.id);
 
     return new Response(stream, {
       headers: {

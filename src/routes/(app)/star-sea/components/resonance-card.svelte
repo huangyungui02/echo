@@ -9,46 +9,30 @@
   import { createResonance, deleteResonance } from '$lib/api/resonance';
   import { createEcho, getEchoesByThoughtId } from '$lib/api/echo';
   import { onMount } from 'svelte';
-  import type { Echo } from '$lib/api/types';
+  import type { Echo } from '$lib/types/common';
   import { Sparkles, Star, Disc2, Pencil, X, Send } from '@lucide/svelte';
-  import { userState } from '../shared.svelte';
+  import { userState } from '../../shared.svelte';
+  import type { Resonance } from '$lib/types/common';
 
-  export interface ResonanceFragment {
-    id: string;
-    title: string;
-    tags: string[];
-    content: string;
-    author: string;
-    authorId: string;
-    authorAvatarUrl?: string;
-    resonanceScore: number;
-    updatedAt: Date;
-    isResonated: boolean;
-  }
-
-  let { fragment }: { fragment: ResonanceFragment } = $props();
+  let { resonance }: { resonance: Resonance } = $props();
 
   let isOpen = $state(false);
   let echoes = $state<Echo[]>([]);
   let newEcho = $state('');
   let isEditingEcho = $state(false);
-  let isResonated = $state(fragment.isResonated);
+  let isResonated = $state(resonance.isResonated);
 
   function handleResonate() {
-    if (!isResonated) {
-      try {
-        createResonance(fragment.id);
-      } catch (error) {
-        console.error('Error creating resonance:', error);
+    try {
+      if (isResonated) {
+        deleteResonance(resonance.id);
+      } else {
+        createResonance(resonance.id);
       }
-    } else {
-      try {
-        deleteResonance(fragment.id);
-      } catch (error) {
-        console.error('Error deleting resonance:', error);
-      }
+      isResonated = !isResonated;
+    } catch (error) {
+      console.error('Error resonating:', error);
     }
-    isResonated = !isResonated;
   }
 
   function handleFollow() {
@@ -58,7 +42,7 @@
   async function addEcho() {
     const text = newEcho.trim();
     if (!text) return;
-    const res = await createEcho(fragment.id, text);
+    const res = await createEcho(resonance.id, text);
     if (!res.success) {
       console.error('Error creating echo:', res.error);
       alert('发送回响失败，请稍后重试。');
@@ -80,7 +64,7 @@
   }
 
   onMount(async () => {
-    const res = await getEchoesByThoughtId(fragment.id);
+    const res = await getEchoesByThoughtId(resonance.id);
     if (!res.success) {
       console.error('Error getting echoes:', res.error);
       return;
@@ -94,7 +78,7 @@
   <div class="flex flex-1 flex-col gap-6">
     <div class="flex flex-col gap-4">
       <div class="flex items-center justify-between">
-        <span class="text-lg font-medium">{fragment.title}</span>
+        <span class="text-lg font-medium">{resonance.title}</span>
         {#if isResonated}
           <Button variant="outline" onclick={handleResonate}>
             <Sparkles class="h-5 w-5" />
@@ -108,12 +92,12 @@
         {/if}
       </div>
       <div class="flex items-center gap-2">
-        {#each fragment.tags || [] as tag}
+        {#each resonance.tags || [] as tag}
           <Badge variant="secondary">{tag}</Badge>
         {/each}
       </div>
     </div>
-    <div class="overflow-y-auto font-serif leading-relaxed">{fragment.content}</div>
+    <div class="overflow-y-auto font-serif leading-relaxed">{resonance.content}</div>
   </div>
 {/snippet}
 
@@ -122,10 +106,10 @@
     <div class="flex items-center justify-between">
       <div class="flex items-center gap-2">
         <Avatar class="h-5 w-5">
-          <AvatarImage src={fragment.authorAvatarUrl} alt={fragment.author} />
-          <AvatarFallback>{fragment.author[0]}</AvatarFallback>
+          <AvatarImage src={resonance.authorAvatarUrl} alt={resonance.author} />
+          <AvatarFallback>{resonance.author[0]}</AvatarFallback>
         </Avatar>
-        <span class="line-clamp-1 text-sm font-medium">{fragment.author}</span>
+        <span class="line-clamp-1 text-sm font-medium">{resonance.author}</span>
       </div>
       <Button variant="outline" class="group" onclick={handleFollow}>
         <Star />
@@ -186,7 +170,7 @@
   </div>
 {/snippet}
 
-{#snippet fragmentCard()}
+{#snippet triggerCard()}
   <Card
     class="cursor-pointer p-2 transition-colors hover:bg-accent/50"
     onclick={() => (isOpen = true)}
@@ -194,21 +178,19 @@
     <CardContent class="p-2">
       <div class="space-y-2">
         <div class="flex items-center justify-between">
-          <span class="line-clamp-1 text-sm font-medium">{fragment.title}</span>
+          <span class="line-clamp-1 text-sm font-medium">{resonance.title}</span>
           <Badge variant="secondary" class="text-xs">
-            共鸣度: {fragment.resonanceScore}%
+            共鸣度: {resonance.resonanceScore}%
           </Badge>
         </div>
-        <p class="line-clamp-3 text-sm text-muted-foreground">{fragment.content}</p>
+        <p class="line-clamp-3 text-sm text-muted-foreground">{resonance.content}</p>
       </div>
     </CardContent>
   </Card>
 {/snippet}
 
 <Dialog.Root bind:open={isOpen}>
-  <!-- <Dialog.Trigger> -->
-  {@render fragmentCard()}
-  <!-- </Dialog.Trigger> -->
+  {@render triggerCard()}
 
   <Dialog.Content class="h-[80vh] {isResonated ? 'sm:max-w-4xl' : 'sm:max-w-3xl'} p-10">
     <div class="flex gap-4 overflow-y-auto">
