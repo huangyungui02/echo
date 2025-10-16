@@ -17,6 +17,7 @@ export const profiles = pgTable('profiles', {
   name: varchar('name', { length: 50 }).notNull(),
   avatarUrl: varchar('avatar_url', { length: 255 }),
   soulPortrait: text('soul_portrait'),
+  soulIdentity: varchar('soul_identity', { length: 20 }),
   soulValue: integer('soul_value').default(0).notNull(),
   followersCount: integer('followers_count').default(0).notNull(),
   followingCount: integer('following_count').default(0).notNull(),

@@ -13,6 +13,17 @@ export async function updateProfile(userId: string, data: Partial<typeof profile
   return await db.update(profiles).set(data).where(eq(profiles.id, userId)).returning();
 }
 
+export async function updateSoulPortrait(
+  userId: string,
+  soulPortrait: string,
+  soulIdentity: string
+) {
+  return await db
+    .update(profiles)
+    .set({ soulPortrait, soulIdentity })
+    .where(eq(profiles.id, userId));
+}
+
 export async function getUserNameAndAvatar(userId: string) {
   const [row] = await db
     .select({ name: profiles.name, avatarUrl: profiles.avatarUrl })

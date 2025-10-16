@@ -30,8 +30,8 @@ export const findResonateThoughts = tool(
   },
   {
     name: 'find resonate thoughts',
-    description: '寻找与用户有共鸣的灵魂',
-    schema: z.string().describe('你要搜索的内容'),
+    description: '寻找与用户有共鸣的其他用户的灵魂碎片',
+    schema: z.string().describe('你想要匹配的内容'),
     responseFormat: 'json'
   }
 );

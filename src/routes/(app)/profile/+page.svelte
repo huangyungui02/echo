@@ -3,33 +3,15 @@
   let { profile, thoughts, resonances } = data;
 
   import * as Avatar from '$lib/components/ui/avatar';
-  import * as Card from '$lib/components/ui/card';
   import { Button } from '$lib/components/ui/button';
   import { Tabs, TabsList, TabsTrigger, TabsContent } from '$lib/components/ui/tabs';
   import ResonanceFragment from './resonance-fragment.svelte';
   import SoulFragment from './soul-fragment.svelte';
   import { UserPlus } from '@lucide/svelte';
+  import SoulPortrait from './soul-portrait.svelte';
 </script>
 
-{#snippet soulPortrait()}
-  <div class="flex w-full flex-col items-center gap-6">
-    <span class="text-lg font-medium">灵魂画像</span>
-    <Card.Root class="w-full">
-      <Card.Content>
-        {#if profile.soulPortrait}
-          {profile.soulPortrait}
-        {:else}
-          <div class="flex flex-col items-center gap-4 py-6 text-center text-muted-foreground">
-            <span>还没有灵魂画像，去生成一个吧。</span>
-            <Button>生成灵魂画像</Button>
-          </div>
-        {/if}
-      </Card.Content>
-    </Card.Root>
-  </div>
-{/snippet}
-
-<div class="font-demo flex flex-col items-center gap-10">
+<div class="flex flex-col items-center gap-10">
   <div class="flex flex-col items-center justify-center gap-6">
     <Avatar.Root class="h-20 w-20">
       <Avatar.Image src={profile.avatarUrl || ''} alt={profile.name || ''} />
@@ -63,7 +45,7 @@
     </Button>
   </div>
 
-  {@render soulPortrait()}
+  <SoulPortrait soulPortrait={profile.soulPortrait} soulIdentity={profile.soulIdentity} />
 
   <div class="w-full">
     <Tabs value="thoughts" class="w-full space-y-4">
