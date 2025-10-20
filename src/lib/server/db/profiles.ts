@@ -1,11 +1,12 @@
 import { db } from './index';
 import { follows, profiles } from './schema';
-import { and, count, eq, sql } from 'drizzle-orm';
+import { and, count, eq, sql, not, gt, desc, cosineDistance } from 'drizzle-orm';
 
 export async function createProfile(userId: string, name: string) {
   return await db.insert(profiles).values({
     id: userId,
-    name: name
+    name: name,
+    avatarUrl: 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + userId
   });
 }
 
@@ -16,12 +17,41 @@ export async function updateProfile(userId: string, data: Partial<typeof profile
 export async function updateSoulPortrait(
   userId: string,
   soulPortrait: string,
-  soulIdentity: string
+  soulIdentity: string,
+  embedding: number[]
 ) {
   return await db
     .update(profiles)
-    .set({ soulPortrait, soulIdentity })
+    .set({ soulPortrait, soulIdentity, embedding })
     .where(eq(profiles.id, userId));
+}
+
+export async function matchPortrait({
+  queryEmbedding,
+  userId,
+  matchCount = 1,
+  threadhold = 0
+}: {
+  queryEmbedding: number[];
+  userId: string;
+  matchCount?: number;
+  threadhold?: number;
+}) {
+  const similarity = sql<number>`1 - (${cosineDistance(profiles.embedding, queryEmbedding)})`;
+  const results = await db
+    .select({
+      id: profiles.id,
+      name: profiles.name,
+      avatarUrl: profiles.avatarUrl,
+      soulPortrait: profiles.soulPortrait,
+      soulIdentity: profiles.soulIdentity,
+      similarity
+    })
+    .from(profiles)
+    .where(and(not(eq(profiles.id, userId)), gt(similarity, threadhold)))
+    .orderBy(desc(similarity))
+    .limit(matchCount);
+  return results;
 }
 
 export async function getUserNameAndAvatar(userId: string) {
@@ -33,7 +63,19 @@ export async function getUserNameAndAvatar(userId: string) {
 }
 
 export async function getProfile(userId: string) {
-  const [row] = await db.select().from(profiles).where(eq(profiles.id, userId));
+  const [row] = await db
+    .select({
+      id: profiles.id,
+      name: profiles.name,
+      avatarUrl: profiles.avatarUrl,
+      soulPortrait: profiles.soulPortrait,
+      soulIdentity: profiles.soulIdentity,
+      soulValue: profiles.soulValue,
+      followersCount: profiles.followersCount,
+      followingCount: profiles.followingCount
+    })
+    .from(profiles)
+    .where(eq(profiles.id, userId));
   return row;
 }
 

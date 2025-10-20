@@ -48,16 +48,15 @@
     <Card.Root class="w-full">
       <Card.Header>
         <div class="flex w-full items-center justify-between">
-          <span class="text-lg font-medium">{thought.title}</span>
+          <span class="font-echo text-lg font-medium">{thought.title}</span>
           <div class="flex items-center gap-4">
             <span class="text-muted-foreground">{thought.updatedAt.toLocaleDateString()}</span>
-            <!-- <Ellipsis class="h-5 w-5" /> -->
             {@render option(thought.id)}
           </div>
         </div>
       </Card.Header>
       <Card.Content>
-        <span class="font-serif leading-relaxed">{thought.content}</span>
+        <span class="font-echo leading-relaxed">{thought.content}</span>
       </Card.Content>
       <Card.Footer>
         <div class="flex w-full items-center justify-between">

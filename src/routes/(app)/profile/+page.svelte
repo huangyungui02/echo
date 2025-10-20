@@ -25,11 +25,11 @@
   <div class="flex flex-row items-center justify-center gap-12">
     <div class="flex flex-col items-center justify-center gap-1">
       <span class="text-xl font-semibold">{profile.followingCount}</span>
-      <span class="text-sm">关注</span>
+      <span class="text-sm">连接</span>
     </div>
     <div class="flex flex-col items-center justify-center gap-1">
       <span class="text-xl font-semibold">{profile.followersCount}</span>
-      <span class="text-sm">被关注</span>
+      <span class="text-sm">被连接</span>
     </div>
     <div class="flex flex-col items-center justify-center gap-1">
       <span class="text-xl font-semibold">{profile.soulValue}</span>
@@ -39,10 +39,10 @@
 
   <div class="flex w-full items-center justify-center gap-12">
     <span class="text-muted-foreground">ID: {profile.id}</span>
-    <Button>
+    <!-- <Button>
       <UserPlus class="h-5 w-5" />
-      关注
-    </Button>
+      连接
+    </Button> -->
   </div>
 
   <SoulPortrait soulPortrait={profile.soulPortrait} soulIdentity={profile.soulIdentity} />

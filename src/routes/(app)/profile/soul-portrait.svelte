@@ -48,7 +48,7 @@
           <div class="grid w-full grid-cols-3 items-center px-4">
             <div></div>
             {#if soulIdentity}
-              <div class="text-center text-lg font-medium">{soulIdentity}</div>
+              <div class="text-center font-echo text-lg font-medium">{soulIdentity}</div>
             {:else}
               <div class="text-center text-lg font-medium">灵魂画像</div>
             {/if}
@@ -59,7 +59,7 @@
             </div>
           </div>
           <div class="flex flex-col gap-4">
-            <span>{soulPortrait}</span>
+            <span class="font-echo">{soulPortrait}</span>
           </div>
         </div>
       {:else}

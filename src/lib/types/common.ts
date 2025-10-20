@@ -20,12 +20,29 @@ export type Resonance = {
   isResonated: boolean;
 };
 
-type MessageType = 'UserInput' | 'Text' | 'Resonance';
+export type Souler = {
+  id: string;
+  name: string;
+  avatarUrl: string | null;
+  soulPortrait: string;
+  soulIdentity: string;
+};
+
+export type HintType = 'Resonance' | 'Souler' | 'Text' | 'Write';
+
+export type Hint = {
+  type: HintType;
+  text?: string;
+};
+
+type MessageType = 'UserInput' | 'Text' | 'Resonance' | 'Souler' | 'Hint';
 
 type MessageContent = {
   UserInput: string;
   Text: string;
   Resonance: Resonance[];
+  Souler: Souler[];
+  Hint: Hint[];
 };
 
 export type Message = {

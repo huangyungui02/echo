@@ -51,7 +51,7 @@
     <Card.Root class="w-full">
       <Card.Header>
         <div class="flex w-full items-center justify-between">
-          <span class="text-lg font-medium">{resonance.title}</span>
+          <span class="font-echo text-xl font-medium">{resonance.title}</span>
           <div class="flex items-center gap-4">
             <span class="text-muted-foreground">{resonance.timestamp.toLocaleDateString()}</span>
             {@render option(resonance.id)}
@@ -59,7 +59,7 @@
         </div>
       </Card.Header>
       <Card.Content>
-        <span class="font-serif leading-relaxed">{resonance.content}</span>
+        <span class="font-echo leading-relaxed">{resonance.content}</span>
       </Card.Content>
       <Card.Footer>
         <div class="flex w-full items-center justify-between">

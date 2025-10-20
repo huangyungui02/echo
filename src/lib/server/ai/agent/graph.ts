@@ -4,11 +4,11 @@ import { ToolNode } from '@langchain/langgraph/prebuilt';
 import type { AIMessage } from '@langchain/core/messages';
 
 import { llm } from './llm';
-import { findResonateThoughts } from './tools';
+import { findResonateThoughts, findResonateUsers } from './tools';
 import { type LangGraphRunnableConfig } from '@langchain/langgraph';
 import { StateAnnotation } from './state';
 
-const tools = [findResonateThoughts];
+const tools = [findResonateThoughts, findResonateUsers];
 
 const toolNode = new ToolNode(tools);
 
@@ -30,7 +30,7 @@ async function callModel(state: typeof StateAnnotation.State, config: LangGraphR
       content: response.content as string
     });
   }
-  // We return a list, because this will get added to the existing list
+  console.log(response);
   return { messages: [response] };
 }
 

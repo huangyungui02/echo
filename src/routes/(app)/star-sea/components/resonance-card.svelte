@@ -78,7 +78,7 @@
   <div class="flex flex-1 flex-col gap-6">
     <div class="flex flex-col gap-4">
       <div class="flex items-center justify-between">
-        <span class="text-lg font-medium">{resonance.title}</span>
+        <span class="font-echo text-lg font-medium">{resonance.title}</span>
         {#if isResonated}
           <Button variant="outline" onclick={handleResonate}>
             <Sparkles class="h-5 w-5" />
@@ -97,7 +97,7 @@
         {/each}
       </div>
     </div>
-    <div class="overflow-y-auto font-serif leading-relaxed">{resonance.content}</div>
+    <div class="overflow-y-auto font-echo leading-relaxed">{resonance.content}</div>
   </div>
 {/snippet}
 

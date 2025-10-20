@@ -2,7 +2,7 @@ import type { Echo } from './common';
 
 export interface APIResponse<T> {
   success: boolean;
-  data?: T;
+  data: T;
   error?: string;
   message?: string;
 }

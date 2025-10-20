@@ -12,21 +12,26 @@ import {
 } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 
-export const profiles = pgTable('profiles', {
-  id: uuid('id').primaryKey(),
-  name: varchar('name', { length: 50 }).notNull(),
-  avatarUrl: varchar('avatar_url', { length: 255 }),
-  soulPortrait: text('soul_portrait'),
-  soulIdentity: varchar('soul_identity', { length: 20 }),
-  soulValue: integer('soul_value').default(0).notNull(),
-  followersCount: integer('followers_count').default(0).notNull(),
-  followingCount: integer('following_count').default(0).notNull(),
-  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
-  updatedAt: timestamp('updated_at', { withTimezone: true })
-    .defaultNow()
-    .notNull()
-    .$onUpdateFn(() => new Date())
-});
+export const profiles = pgTable(
+  'profiles',
+  {
+    id: uuid('id').primaryKey(),
+    name: varchar('name', { length: 50 }).notNull(),
+    avatarUrl: varchar('avatar_url', { length: 255 }),
+    soulPortrait: text('soul_portrait'),
+    soulIdentity: varchar('soul_identity', { length: 20 }),
+    embedding: vector('embedding', { dimensions: 1024 }),
+    soulValue: integer('soul_value').default(0).notNull(),
+    followersCount: integer('followers_count').default(0).notNull(),
+    followingCount: integer('following_count').default(0).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .defaultNow()
+      .notNull()
+      .$onUpdateFn(() => new Date())
+  },
+  (table) => [index('userEmbeddingIndex').using('hnsw', table.embedding.op('vector_cosine_ops'))]
+);
 
 export const thoughts = pgTable(
   'thoughts',
@@ -48,7 +53,7 @@ export const thoughts = pgTable(
       .notNull()
       .$onUpdateFn(() => new Date())
   },
-  (table) => [index('embeddingIndex').using('hnsw', table.embedding.op('vector_cosine_ops'))]
+  (table) => [index('thoughtEmbeddingIndex').using('hnsw', table.embedding.op('vector_cosine_ops'))]
 );
 
 export const resonances = pgTable(

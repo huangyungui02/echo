@@ -1,13 +1,15 @@
 <script lang="ts">
   import { goto, invalidate } from '$app/navigation';
-  import { onMount } from 'svelte';
-  import { Sparkles, Lightbulb, User, LogOut, Settings, ChevronUp, Pencil } from '@lucide/svelte';
+  import { Sparkles, Disc2, User, LogOut, Settings, ChevronUp, Pencil } from '@lucide/svelte';
   import * as Sidebar from '$lib/components/ui/sidebar';
   import { Avatar, AvatarImage, AvatarFallback } from '$lib/components/ui/avatar';
   import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
   import { ModeWatcher } from 'mode-watcher';
   import type { LayoutProps } from './$types';
   import { userState } from './shared.svelte';
+  import { page } from '$app/state';
+
+  let currentView = $derived(page.url.pathname);
 
   let { data, children }: LayoutProps = $props();
   let { session, supabase, userInfo } = data;
@@ -37,14 +39,12 @@
     }
   ];
 
-  let currentView = $state('/ai');
-
   const handleSignOut = async () => {
     await supabase.auth.signOut();
     await goto('/auth');
   };
 
-  onMount(() => {
+  $effect(() => {
     const { data } = supabase.auth.onAuthStateChange((_, newSession) => {
       if (newSession?.expires_at !== session?.expires_at) {
         invalidate('supabase:auth');
@@ -55,16 +55,18 @@
 </script>
 
 {#snippet sidebar()}
-  <Sidebar.Root variant="sidebar">
-    <Sidebar.Header class="p-6">
-      <h1 class="text-2xl font-medium text-foreground">Echo</h1>
+  <Sidebar.Root variant="floating">
+    <Sidebar.Header>
+      <div class="mt-4 ml-8 flex items-center gap-2">
+        <Disc2 class="h-6 w-6" />
+        <span class="text-xl font-medium text-foreground">Echo</span>
+      </div>
     </Sidebar.Header>
-    <Sidebar.Content class="p-6">
+    <Sidebar.Content class="p-4">
       <Sidebar.Menu>
         {#each menuItems as item (item.href)}
           <Sidebar.MenuItem>
             <Sidebar.MenuButton
-              onclick={() => (currentView = item.href)}
               class="h-auto w-full p-4 {currentView === item.href
                 ? 'bg-sidebar-accent text-sidebar-accent-foreground'
                 : 'text-muted-foreground hover:bg-sidebar-accent'}"
