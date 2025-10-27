@@ -1,8 +1,8 @@
 import { db } from './index';
-import { profiles, thoughts, resonances } from './schema';
+import { thoughts, echoes } from './schema';
 import { createEmbedding } from '../ai/embeddings';
 import { createSummary } from '../ai/summary';
-import { sql, cosineDistance, gt, eq, and, desc, not } from 'drizzle-orm';
+import { sql, cosineDistance, gt, eq, and, desc } from 'drizzle-orm';
 
 export async function postprocessThought(thoughtId: string) {
   const thoughtResult = await db.select().from(thoughts).where(eq(thoughts.id, thoughtId));
@@ -15,10 +15,28 @@ export async function postprocessThought(thoughtId: string) {
     thought.embedding = await createEmbedding(thought.content);
   }
   const summary = await createSummary(thought.content);
-  thought.title = summary.title;
-  thought.score = summary.score;
-  thought.tags = summary.tags;
-  await db.update(thoughts).set(thought).where(eq(thoughts.id, thoughtId));
+  if (summary.score >= 60) {
+    thought.title = summary.title;
+    thought.score = summary.score;
+    thought.tags = summary.tags;
+    await db.update(thoughts).set(thought).where(eq(thoughts.id, thoughtId));
+  }
+}
+
+export async function getThoughtsBySoulerId(soulerId: string, userId: string) {
+  return await db
+    .select({
+      id: thoughts.id,
+      content: thoughts.content,
+      title: thoughts.title,
+      tags: thoughts.tags,
+      updatedAt: thoughts.updatedAt,
+      level: echoes.level
+    })
+    .from(thoughts)
+    .leftJoin(echoes, and(eq(echoes.thoughtId, thoughts.id), eq(echoes.userId, userId)))
+    .where(eq(thoughts.userId, soulerId))
+    .orderBy(desc(thoughts.updatedAt));
 }
 
 export async function getThoughtsByUserId(userId: string) {
@@ -28,12 +46,50 @@ export async function getThoughtsByUserId(userId: string) {
       content: thoughts.content,
       title: thoughts.title,
       tags: thoughts.tags,
-      resonanceCount: thoughts.resonanceCount,
-      echoCount: thoughts.echoCount,
-      updatedAt: thoughts.updatedAt
+      updatedAt: thoughts.updatedAt,
+      blessingCount: sql<number>`count(case when ${echoes.level} >= 1 then 1 end)`,
+      resonanceCount: sql<number>`count(case when ${echoes.level} >= 2 then 1 end)`,
+      echoCount: sql<number>`count(case when ${echoes.level} = 3 then 1 end)`
     })
     .from(thoughts)
-    .where(eq(thoughts.userId, userId));
+    .leftJoin(echoes, eq(echoes.thoughtId, thoughts.id))
+    .where(eq(thoughts.userId, userId))
+    .groupBy(thoughts.id)
+    .orderBy(desc(thoughts.updatedAt));
+}
+
+export async function getResonancesByUserId(userId: string) {
+  return await db.query.echoes.findMany({
+    with: {
+      thought: {
+        columns: { id: true, title: true, tags: true, content: true, updatedAt: true },
+        with: {
+          user: {
+            columns: { id: true, name: true, avatarUrl: true }
+          }
+        }
+      }
+    },
+    columns: {},
+    where: and(eq(echoes.userId, userId), gt(echoes.level, 2)),
+    orderBy: (echo) => [desc(echo.updatedAt)]
+  });
+}
+
+export async function getSoulerThoughtById(userId: string, thoughtId: string) {
+  const [thought] = await db
+    .select({
+      id: thoughts.id,
+      content: thoughts.content,
+      title: thoughts.title,
+      tags: thoughts.tags,
+      updatedAt: thoughts.updatedAt,
+      echoLevel: echoes.level
+    })
+    .from(thoughts)
+    .leftJoin(echoes, and(eq(echoes.thoughtId, thoughts.id), eq(echoes.userId, userId)))
+    .where(eq(thoughts.id, thoughtId));
+  return thought;
 }
 
 export async function getThoughtsContentByUserId(userId: string) {
@@ -44,9 +100,9 @@ export async function getThoughtsContentByUserId(userId: string) {
 }
 
 export async function createThought(userId: string, content: string) {
-  const res = await db.insert(thoughts).values({ userId, content }).returning();
-  if (res[0]) {
-    postprocessThought(res[0].id).catch((err) => {
+  const [res] = await db.insert(thoughts).values({ userId, content }).returning();
+  if (res) {
+    postprocessThought(res.id).catch((err) => {
       console.error('Error in postprocessThought:', err);
     });
   } else {
@@ -77,18 +133,12 @@ export async function matchThoughts({
       title: thoughts.title,
       tags: thoughts.tags,
       content: thoughts.content,
-      similarity,
-      userId: profiles.id,
-      userName: profiles.name,
-      userAvatarUrl: profiles.avatarUrl,
-      isResonated: sql<boolean>`EXISTS(
-        SELECT 1 FROM ${resonances} WHERE ${resonances.thoughtId} = ${thoughts.id}
-      )`.as('isResonated'),
-      updatedAt: thoughts.updatedAt
+      updatedAt: thoughts.updatedAt,
+      echoLevel: echoes.level
     })
     .from(thoughts)
-    .innerJoin(profiles, eq(thoughts.userId, profiles.id))
-    .where(and(not(eq(thoughts.userId, userId)), gt(similarity, threadhold)))
+    .leftJoin(echoes, and(eq(echoes.thoughtId, thoughts.id), eq(echoes.userId, userId)))
+    .where(gt(similarity, threadhold))
     .orderBy(desc(similarity))
     .limit(matchCount);
   return results;

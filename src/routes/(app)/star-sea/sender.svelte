@@ -2,8 +2,8 @@
   import { Textarea } from '$lib/components/ui/textarea';
   import { Button } from '$lib/components/ui/button';
   import { Send } from '@lucide/svelte';
-  import { State } from '../shared.svelte';
-  import { handleUserInput } from '../utils';
+  import { State } from './shared.svelte';
+  import { handleUserInput } from './utils';
 
   async function handleSend() {
     if (!State.inputValue.trim()) return;

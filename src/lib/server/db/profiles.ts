@@ -45,7 +45,7 @@ export async function matchPortrait({
       avatarUrl: profiles.avatarUrl,
       soulPortrait: profiles.soulPortrait,
       soulIdentity: profiles.soulIdentity,
-      similarity
+      soulValue: profiles.soulValue
     })
     .from(profiles)
     .where(and(not(eq(profiles.id, userId)), gt(similarity, threadhold)))
@@ -79,9 +79,19 @@ export async function getProfile(userId: string) {
   return row;
 }
 
-export async function profileExists(userId: string) {
-  const profile = await getProfile(userId);
-  return profile !== null;
+export async function getSouler(soulerId: string) {
+  const [row] = await db
+    .select({
+      id: profiles.id,
+      name: profiles.name,
+      avatarUrl: profiles.avatarUrl,
+      soulPortrait: profiles.soulPortrait,
+      soulIdentity: profiles.soulIdentity,
+      soulValue: profiles.soulValue
+    })
+    .from(profiles)
+    .where(eq(profiles.id, soulerId));
+  return row;
 }
 
 export async function addSoulValue(userId: string, value: number) {

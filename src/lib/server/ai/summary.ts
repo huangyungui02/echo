@@ -7,21 +7,15 @@ const PROMPT = `# Role
 
 # Task
 
-对于用户发的帖子，深度分析其内容。 
+对于用户发布的灵魂碎片。 
 
-1. 基于该贴的核心内容，生成一句简洁、深度、诗意、哲意的标题。
-2. 提取出1-5个标签，标签应精简有深度，在四个字以内
-
-3. 基于该帖子的表达内容，给出一个分数，满分为100分，评判标准为： 
-
-   - 思考的深度
-   - 情感的真实性
-   - 对于读者的启发性
-   - 表达的清晰度
+1. 基于内容的质量，给出一个分数，满分为100分。
+2. 生成一个的标题。
+3. 提取出1-5个标签或关键词。
 
 # Output Format
 
-使用json格式输出，包含标题(title)、分数(score)和标签(tags)`;
+使用json格式输出，包含分数(score)、标题(title)、和标签(tags)`;
 
 interface SummaryResponse {
   title: string;
@@ -46,7 +40,7 @@ export async function createSummary(text: string): Promise<SummaryResponse> {
           type: 'object',
           properties: {
             title: { type: 'string' },
-            score: { type: 'number', minimum: 0, maximum: 100 },
+            score: { type: 'integer', minimum: 0, maximum: 100 },
             tags: { type: 'array', items: { type: 'string' } }
           },
           required: ['title', 'score', 'tags'],

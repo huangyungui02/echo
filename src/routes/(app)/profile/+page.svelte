@@ -3,15 +3,13 @@
   let { profile, thoughts, resonances } = data;
 
   import * as Avatar from '$lib/components/ui/avatar';
-  import { Button } from '$lib/components/ui/button';
   import { Tabs, TabsList, TabsTrigger, TabsContent } from '$lib/components/ui/tabs';
-  import ResonanceFragment from './resonance-fragment.svelte';
-  import SoulFragment from './soul-fragment.svelte';
-  import { UserPlus } from '@lucide/svelte';
+  import ResonanceFragment from './resonance-fragment';
+  import SoulFragment from './soul-fragment';
   import SoulPortrait from './soul-portrait.svelte';
 </script>
 
-<div class="flex flex-col items-center gap-10">
+<div class="flex flex-col items-center gap-6">
   <div class="flex flex-col items-center justify-center gap-6">
     <Avatar.Root class="h-20 w-20">
       <Avatar.Image src={profile.avatarUrl || ''} alt={profile.name || ''} />
@@ -39,10 +37,6 @@
 
   <div class="flex w-full items-center justify-center gap-12">
     <span class="text-muted-foreground">ID: {profile.id}</span>
-    <!-- <Button>
-      <UserPlus class="h-5 w-5" />
-      连接
-    </Button> -->
   </div>
 
   <SoulPortrait soulPortrait={profile.soulPortrait} soulIdentity={profile.soulIdentity} />

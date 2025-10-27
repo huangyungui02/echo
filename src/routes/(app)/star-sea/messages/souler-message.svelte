@@ -17,15 +17,15 @@
       </CardTitle>
     </CardHeader>
     <CardContent>
-      {#each content as souler}
-        <div class="flex items-start gap-4">
+      {#each content as souler (souler.id)}
+        <button class="flex w-full items-start gap-4 text-left hover:opacity-90 focus:outline-none">
           <Avatar.Root>
             <Avatar.Image src={souler.avatarUrl} />
             <Avatar.Fallback>{souler.name?.charAt(0).toUpperCase()}</Avatar.Fallback>
           </Avatar.Root>
           <div class="flex-1 space-y-2">
             <div class="flex items-center justify-between">
-              <h3 class="font-semibold">{souler.name}</h3>
+              <h3 class="line-clamp-1 font-semibold overflow-ellipsis">{souler.name}</h3>
               {#if souler.soulIdentity}
                 <Badge variant="secondary" class="text-xs">
                   {souler.soulIdentity}
@@ -38,7 +38,7 @@
               </p>
             {/if}
           </div>
-        </div>
+        </button>
       {/each}
     </CardContent>
   </Card>

@@ -1,18 +1,14 @@
 <script lang="ts">
-  import { Dialog, DialogContent, DialogHeader, DialogTitle } from '$lib/components/ui/dialog';
+  import { toast } from 'svelte-sonner';
+
+  import * as Dialog from '$lib/components/ui/dialog';
   import { Textarea } from '$lib/components/ui/textarea';
-  import { Button } from '$lib/components/ui/button';
+  import { Button, buttonVariants } from '$lib/components/ui/button';
   import { Send, Pencil, X } from '@lucide/svelte';
   import { createThought } from '$lib/api/thought';
+  import { handleUserInput } from '../utils';
 
-  let {
-    open = $bindable(false),
-    onClose
-  }: {
-    open?: boolean;
-    onClose?: () => void;
-  } = $props();
-
+  let open = $state(false);
   let inputValue = $state('');
   let isPublishing = $state(false);
 
@@ -23,19 +19,17 @@
     try {
       const result = await createThought(inputValue.trim());
       if (result.success) {
-        // 发布成功后清空输入并关闭dialog
+        handleUserInput(inputValue.trim());
         inputValue = '';
         open = false;
-        onClose?.();
-        // 可以添加成功提示
-        console.log('想法发布成功！');
+        toast.success('发布成功');
       } else {
         console.error('Error response:', result);
-        alert('发布失败，请稍后重试。');
+        toast.error('发布失败，请稍后重试。');
       }
     } catch (error) {
       console.error('Error publishing thought:', error);
-      alert('发布失败，请稍后重试。');
+      toast.error('发布失败，请稍后重试。');
     } finally {
       isPublishing = false;
     }
@@ -44,10 +38,8 @@
   function handleClose() {
     inputValue = '';
     open = false;
-    onClose?.();
   }
 
-  // 监听ESC键关闭dialog
   function handleKeydown(event: KeyboardEvent) {
     if (event.key === 'Escape') {
       handleClose();
@@ -57,14 +49,18 @@
 
 <svelte:window onkeydown={handleKeydown} />
 
-<Dialog bind:open>
-  <DialogContent class="sm:max-w-2xl">
-    <DialogHeader>
-      <DialogTitle class="flex items-center gap-2">
+<Dialog.Root bind:open>
+  <Dialog.Trigger class={buttonVariants({ variant: 'outline' })}>
+    <Pencil />
+    发布想法
+  </Dialog.Trigger>
+  <Dialog.Content class="sm:max-w-2xl">
+    <Dialog.Header>
+      <Dialog.Title class="flex items-center gap-2">
         <Pencil class="h-5 w-5" />
         写下你的想法
-      </DialogTitle>
-    </DialogHeader>
+      </Dialog.Title>
+    </Dialog.Header>
 
     <div class="flex flex-1 flex-col gap-4 py-4">
       <Textarea
@@ -72,7 +68,7 @@
         placeholder="在这里记录你的真实想法、感悟或者内心的声音..."
         maxlength={3000}
         autofocus
-        class="min-h-40 flex-1 font-serif"
+        class="min-h-40 flex-1 font-echo"
         disabled={isPublishing}
       />
 
@@ -82,15 +78,15 @@
         </div>
         <div class="flex gap-2">
           <Button variant="outline" onclick={handleClose} disabled={isPublishing}>
-            <X class="mr-1 h-4 w-4" />
+            <X class="h-4 w-4" />
             取消
           </Button>
           <Button onclick={handlePublish} disabled={!inputValue.trim() || isPublishing}>
-            <Send class="mr-1 h-4 w-4" />
+            <Send class="h-4 w-4" />
             {isPublishing ? '发布中...' : '发布'}
           </Button>
         </div>
       </div>
     </div>
-  </DialogContent>
-</Dialog>
+  </Dialog.Content>
+</Dialog.Root>

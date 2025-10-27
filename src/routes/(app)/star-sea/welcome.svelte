@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Button } from '$lib/components/ui/button';
   import { Compass } from '@lucide/svelte';
-  import { handleUserInput } from '../utils';
+  import { handleUserInput } from './utils';
 
   function handleStartExploration() {
     handleUserInput('开启今日探索');

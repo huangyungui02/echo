@@ -1,22 +1,39 @@
 import { db } from './index';
-import { echoes, thoughts } from './schema';
-import { eq, desc, sql, and } from 'drizzle-orm';
+import { echoes } from './schema';
+import { eq, desc, and } from 'drizzle-orm';
 
-export async function createEcho(userId: string, thoughtId: string, content: string) {
-  await db
-    .update(thoughts)
-    .set({ echoCount: sql`${thoughts.echoCount} + 1` })
-    .where(eq(thoughts.id, thoughtId));
-  const [row] = await db.insert(echoes).values({ userId, thoughtId, content }).returning();
-  return row;
+export async function createBlessing(userId: string, thoughtId: string) {
+  await db.insert(echoes).values({ userId, thoughtId }).returning();
 }
 
-export async function deleteEcho(userId: string, thoughtId: string) {
+export async function deleteBlessing(userId: string, thoughtId: string) {
   await db.delete(echoes).where(and(eq(echoes.userId, userId), eq(echoes.thoughtId, thoughtId)));
+}
+export async function createResonance(userId: string, thoughtId: string) {
   await db
-    .update(thoughts)
-    .set({ echoCount: sql`${thoughts.echoCount.name} - 1` })
-    .where(eq(thoughts.id, thoughtId));
+    .update(echoes)
+    .set({ level: 2 })
+    .where(and(eq(echoes.userId, userId), eq(echoes.thoughtId, thoughtId)));
+}
+
+export async function deleteResonance(userId: string, thoughtId: string) {
+  await db
+    .update(echoes)
+    .set({ level: 1 })
+    .where(and(eq(echoes.userId, userId), eq(echoes.thoughtId, thoughtId)));
+}
+
+export async function createEcho(userId: string, thoughtId: string, content: string) {
+  const [res] = await db
+    .update(echoes)
+    .set({ level: 3, content: content })
+    .where(and(eq(echoes.userId, userId), eq(echoes.thoughtId, thoughtId)))
+    .returning({ id: echoes.id });
+  return res;
+}
+
+export async function deleteEcho(thoughtId: string) {
+  await db.update(echoes).set({ level: 2, content: null }).where(eq(echoes.thoughtId, thoughtId));
 }
 
 export async function getEchoesByThoughtId(thoughtId: string) {
@@ -26,8 +43,8 @@ export async function getEchoesByThoughtId(thoughtId: string) {
         columns: { id: true, name: true, avatarUrl: true }
       }
     },
-    where: eq(echoes.thoughtId, thoughtId),
-    columns: { id: true, content: true, createdAt: true },
-    orderBy: (echo) => [desc(echo.createdAt)]
+    where: and(eq(echoes.thoughtId, thoughtId), eq(echoes.level, 3)),
+    columns: { id: true, content: true, updatedAt: true },
+    orderBy: (echo) => [desc(echo.updatedAt)]
   });
 }

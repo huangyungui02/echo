@@ -3,7 +3,6 @@ import { z } from 'zod';
 import { matchThoughts } from '$lib/server/db/thoughts';
 import { matchPortraitService } from '$lib/server/services/portrait';
 import { type LangGraphRunnableConfig } from '@langchain/langgraph';
-import type { Resonance } from '$lib/types/common';
 
 export const findResonateThoughts = tool(
   async (query: string, config: LangGraphRunnableConfig) => {
@@ -12,20 +11,7 @@ export const findResonateThoughts = tool(
     const thoughts = await matchThoughts({ query, userId });
     config.writer?.({
       type: 'Resonance',
-      content: thoughts.map(
-        (thought): Resonance => ({
-          id: thought.thoughtId,
-          title: thought.title || '',
-          tags: thought.tags || [],
-          content: thought.content,
-          author: thought.userName,
-          authorId: thought.userId,
-          authorAvatarUrl: thought.userAvatarUrl || null,
-          resonanceScore: Math.round(thought.similarity * 100),
-          updatedAt: thought.updatedAt,
-          isResonated: thought.isResonated
-        })
-      )
+      content: thoughts
     });
     return JSON.stringify(thoughts);
   },
@@ -42,19 +28,11 @@ export const findResonateUsers = tool(
     console.log('findResonateUsers:', query);
     const userId = config.configurable?.userId;
     const users = await matchPortraitService(userId, query);
-    // 转换数据格式以符合Souler类型
-    const soulerData = users.map((user) => ({
-      id: user.id,
-      name: user.name,
-      avatarUrl: user.avatarUrl,
-      soulPortrait: user.soulPortrait,
-      soulIdentity: user.soulIdentity
-    }));
     config.writer?.({
       type: 'Souler',
-      content: soulerData
+      content: users
     });
-    return JSON.stringify(soulerData);
+    return JSON.stringify(users);
   },
   {
     name: 'find resonate users',

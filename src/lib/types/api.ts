@@ -1,11 +1,7 @@
-import type { Echo } from './common';
+export type SuccessResponse<T> = { data: T };
+export type ErrorResponse = { error: { message: string; code: string } };
+export type APIResponse<T> = SuccessResponse<T> | ErrorResponse;
 
-export interface APIResponse<T> {
-  success: boolean;
-  data: T;
-  error?: string;
-  message?: string;
-}
-
-export type CreateEchoResponse = APIResponse<void>;
-export type GetEchoesByThoughtIdResponse = APIResponse<Echo[]>;
+export const isErrorResponse = (response: APIResponse<unknown>): response is ErrorResponse => {
+  return 'error' in response;
+};

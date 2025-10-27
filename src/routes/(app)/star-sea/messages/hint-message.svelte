@@ -1,20 +1,11 @@
 <script lang="ts">
   import { Button } from '$lib/components/ui/button';
   import type { Hint } from '$lib/types/common';
-  import { Puzzle, User, MousePointer2, Pencil } from '@lucide/svelte';
+  import { Puzzle, User, MousePointer2 } from '@lucide/svelte';
   import { handleUserInput } from '../utils';
   import WriteDialog from './write-dialog.svelte';
 
   let { content }: { content: Hint[] } = $props();
-  let writeDialogOpen = $state(false);
-
-  function handleWriteClick() {
-    writeDialogOpen = true;
-  }
-
-  function handleWriteClose() {
-    writeDialogOpen = false;
-  }
 </script>
 
 <div class="flex gap-2">
@@ -35,13 +26,7 @@
         {hint.text}
       </Button>
     {:else if hint.type === 'Write'}
-      <Button onclick={handleWriteClick} variant="outline">
-        <Pencil class="h-5 w-5" />
-        写下你的想法
-      </Button>
+      <WriteDialog />
     {/if}
   {/each}
 </div>
-
-<!-- Write Dialog -->
-<WriteDialog bind:open={writeDialogOpen} onClose={handleWriteClose} />

@@ -1,31 +1,49 @@
+export type UserState = {
+  id: string;
+  name: string;
+  avatarUrl: string;
+};
+
 export type Echo = {
   id: string;
   userId: string;
   userName: string;
-  userAvatarUrl: string | null;
+  userAvatarUrl: string;
   content: string;
-  createdAt: string;
-};
-
-export type Resonance = {
-  id: string;
-  title: string;
-  tags: string[];
-  content: string;
-  author: string;
-  authorId: string;
-  authorAvatarUrl: string | null;
-  resonanceScore: number;
-  updatedAt: Date;
-  isResonated: boolean;
+  updatedAt: string;
 };
 
 export type Souler = {
   id: string;
   name: string;
-  avatarUrl: string | null;
-  soulPortrait: string;
-  soulIdentity: string;
+  avatarUrl: string;
+  soulPortrait: string | null;
+  soulIdentity: string | null;
+  soulValue: number;
+};
+
+type BaseThought = {
+  id: string;
+  content: string;
+  title: string | null;
+  tags: string[] | null;
+  updatedAt: string;
+};
+
+export type ThoughtOfSouler = BaseThought & {
+  echoLevel: number;
+};
+
+export type ThoughtOfUser = BaseThought & {
+  blessingCount: number;
+  resonanceCount: number;
+  echoCount: number;
+};
+
+export type ThoughtOfResonance = BaseThought & {
+  userId: string;
+  userName: string;
+  userAvatarUrl: string;
 };
 
 export type HintType = 'Resonance' | 'Souler' | 'Text' | 'Write';
@@ -40,7 +58,7 @@ type MessageType = 'UserInput' | 'Text' | 'Resonance' | 'Souler' | 'Hint';
 type MessageContent = {
   UserInput: string;
   Text: string;
-  Resonance: Resonance[];
+  Resonance: ThoughtOfSouler[];
   Souler: Souler[];
   Hint: Hint[];
 };

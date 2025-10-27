@@ -3,38 +3,29 @@
   import { Avatar, AvatarFallback, AvatarImage } from '$lib/components/ui/avatar';
   import { Badge } from '$lib/components/ui/badge';
   import { Ellipsis, Trash2 } from '@lucide/svelte';
+  import { Button } from '$lib/components/ui/button';
   import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
   import { deleteResonance } from '$lib/api/resonance';
+  import type { ThoughtOfResonance } from '$lib/types/common';
+  import { isErrorResponse } from '$lib/types/api';
 
   async function handleDeleteResonance(thoughtId: string) {
     const response = await deleteResonance(thoughtId);
-    if (response.success) {
-      resonances = resonances.filter((item) => item.thoughtId !== thoughtId);
+    if (isErrorResponse(response)) {
+      console.error('Failed to delete resonance', response.error);
     } else {
-      console.error('Failed to delete resonance');
+      resonances = resonances.filter((item) => item.id !== thoughtId);
     }
   }
 
-  export interface ResonanceFragmentProps {
-    id: string;
-    title: string;
-    content: string;
-    thoughtId: string;
-    userName: string;
-    userId: string;
-    userAvatarUrl?: string;
-    tags?: string[];
-    timestamp: Date;
-  }
-
-  let { resonances }: { resonances: ResonanceFragmentProps[] } = $props();
+  let { resonances }: { resonances: ThoughtOfResonance[] } = $props();
 </script>
 
 {#snippet option(thoughtId: string)}
   <DropdownMenu.Root>
     <DropdownMenu.Trigger>
       {#snippet child({ props })}
-        <Ellipsis class="h-5 w-5" {...props} />
+        <Button variant="ghost" size="icon" {...props}><Ellipsis class="h-5 w-5" /></Button>
       {/snippet}
     </DropdownMenu.Trigger>
     <DropdownMenu.Content>
@@ -47,19 +38,23 @@
 {/snippet}
 
 <div class="flex w-full flex-col items-center gap-6">
-  {#each resonances as resonance}
+  {#each resonances as resonance (resonance.id)}
     <Card.Root class="w-full">
       <Card.Header>
         <div class="flex w-full items-center justify-between">
           <span class="font-echo text-xl font-medium">{resonance.title}</span>
-          <div class="flex items-center gap-4">
-            <span class="text-muted-foreground">{resonance.timestamp.toLocaleDateString()}</span>
+          <div class="flex items-center gap-2">
+            <span class="text-muted-foreground"
+              >{new Date(resonance.updatedAt).toLocaleString()}</span
+            >
             {@render option(resonance.id)}
           </div>
         </div>
       </Card.Header>
       <Card.Content>
-        <span class="font-echo leading-relaxed">{resonance.content}</span>
+        <div class="line-clamp-5 text-left font-echo leading-relaxed whitespace-pre-wrap">
+          {resonance.content}
+        </div>
       </Card.Content>
       <Card.Footer>
         <div class="flex w-full items-center justify-between">

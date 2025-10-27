@@ -1,23 +1,44 @@
-import { createEcho, getEchoesByThoughtId } from '$lib/server/db/echoes';
+import { createEcho, deleteEcho } from '$lib/server/db/echoes';
+import { getEchoesByThoughtIdService } from '$lib/server/services/echoes';
 import type { RequestHandler } from './$types';
 import { json } from '@sveltejs/kit';
-import type { Echo } from '$lib/types/common';
 
 export const POST: RequestHandler = async ({ request, locals: { user }, params }) => {
-  const { content }: { content: string } = await request.json();
-  await createEcho(user!.id, params.thoughtId, content);
-  return json({ success: true });
+  try {
+    const { content }: { content: string } = await request.json();
+    const res = await createEcho(user!.id, params.thoughtId, content);
+    return json({ data: res });
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+    return json(
+      { error: { message: errorMessage, code: 'INTERNAL_SERVER_ERROR' } },
+      { status: 500 }
+    );
+  }
 };
 
 export const GET: RequestHandler = async ({ params }) => {
-  const res = await getEchoesByThoughtId(params.thoughtId);
-  const data: Echo[] = res.map((echo) => ({
-    id: echo.id,
-    content: echo.content,
-    createdAt: echo.createdAt.toISOString(),
-    userName: echo.user.name,
-    userId: echo.user.id,
-    userAvatarUrl: echo.user.avatarUrl
-  }));
-  return json({ success: true, data });
+  try {
+    const echoes = await getEchoesByThoughtIdService(params.thoughtId);
+    return json({ data: echoes });
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+    return json(
+      { error: { message: errorMessage, code: 'INTERNAL_SERVER_ERROR' } },
+      { status: 500 }
+    );
+  }
+};
+
+export const DELETE: RequestHandler = async ({ params }) => {
+  try {
+    await deleteEcho(params.thoughtId);
+    return json({ data: null });
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+    return json(
+      { error: { message: errorMessage, code: 'INTERNAL_SERVER_ERROR' } },
+      { status: 500 }
+    );
+  }
 };

@@ -6,7 +6,7 @@
   import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
   import { ModeWatcher } from 'mode-watcher';
   import type { LayoutProps } from './$types';
-  import { userState } from './shared.svelte';
+  import { userState } from '$lib/components/shared.svelte';
   import { page } from '$app/state';
 
   let currentView = $derived(page.url.pathname);

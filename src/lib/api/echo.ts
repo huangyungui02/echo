@@ -1,6 +1,10 @@
-import type { CreateEchoResponse, GetEchoesByThoughtIdResponse } from '$lib/types/api';
+import type { APIResponse } from '$lib/types/api';
+import type { Echo } from '$lib/types/common';
 
-export async function createEcho(thoughtId: string, content: string): Promise<CreateEchoResponse> {
+export async function createEcho(
+  thoughtId: string,
+  content: string
+): Promise<APIResponse<{ id: string }>> {
   const response = await fetch(`/api/echo/${thoughtId}`, {
     method: 'POST',
     body: JSON.stringify({ content })
@@ -8,12 +12,16 @@ export async function createEcho(thoughtId: string, content: string): Promise<Cr
   return response.json();
 }
 
-export async function getEchoesByThoughtId(
-  thoughtId: string
-): Promise<GetEchoesByThoughtIdResponse> {
+export async function getEchoesByThoughtId(thoughtId: string): Promise<APIResponse<Echo[]>> {
   const response = await fetch(`/api/echo/${thoughtId}`, {
     method: 'GET'
   });
-  console.log('response:', response);
+  return response.json();
+}
+
+export async function deleteEcho(thought_id): Promise<APIResponse<null>> {
+  const response = await fetch(`/api/echo/${thought_id}`, {
+    method: 'DELETE'
+  });
   return response.json();
 }

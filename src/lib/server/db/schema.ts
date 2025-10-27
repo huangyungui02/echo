@@ -17,7 +17,9 @@ export const profiles = pgTable(
   {
     id: uuid('id').primaryKey(),
     name: varchar('name', { length: 50 }).notNull(),
-    avatarUrl: varchar('avatar_url', { length: 255 }),
+    avatarUrl: varchar('avatar_url', { length: 255 })
+      .notNull()
+      .default('https://api.dicebear.com/7.x/avataaars/svg?seed=' + uuid()),
     soulPortrait: text('soul_portrait'),
     soulIdentity: varchar('soul_identity', { length: 20 }),
     embedding: vector('embedding', { dimensions: 1024 }),
@@ -39,11 +41,9 @@ export const thoughts = pgTable(
     id: uuid('id').primaryKey().defaultRandom(),
     content: text('content').notNull(),
     embedding: vector('embedding', { dimensions: 1024 }),
-    tags: varchar('tags', { length: 64 }).array().default([]),
+    tags: varchar('tags', { length: 64 }).array(),
     score: integer('score').default(0),
     title: varchar('title', { length: 255 }),
-    resonanceCount: integer('resonance_count').default(0).notNull(),
-    echoCount: integer('echo_count').default(0).notNull(),
     userId: uuid('user_id')
       .references(() => profiles.id, { onDelete: 'cascade' })
       .notNull(),
@@ -56,42 +56,29 @@ export const thoughts = pgTable(
   (table) => [index('thoughtEmbeddingIndex').using('hnsw', table.embedding.op('vector_cosine_ops'))]
 );
 
-export const resonances = pgTable(
-  'resonances',
+export const echoes = pgTable(
+  'echoes',
   {
     id: uuid('id').primaryKey().defaultRandom(),
+    level: integer('level').default(1).notNull(),
+    content: text('content'),
     userId: uuid('user_id')
       .references(() => profiles.id, { onDelete: 'cascade' })
       .notNull(),
     thoughtId: uuid('thought_id')
       .references(() => thoughts.id, { onDelete: 'cascade' })
       .notNull(),
-    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true })
       .defaultNow()
       .notNull()
       .$onUpdateFn(() => new Date())
   },
   (table) => [
-    index().on(table.userId),
-    unique('resonances_user_thought_unique').on(table.userId, table.thoughtId)
+    index('echoes_user_id_idx').on(table.userId),
+    index('echoes_thought_id_idx').on(table.thoughtId),
+    index('echoes_level_idx').on(table.level),
+    unique('echoes_user_thought_unique').on(table.userId, table.thoughtId)
   ]
-);
-
-export const echoes = pgTable(
-  'echoes',
-  {
-    id: uuid('id').primaryKey().defaultRandom(),
-    content: text('content').notNull(),
-    userId: uuid('user_id')
-      .references(() => profiles.id, { onDelete: 'cascade' })
-      .notNull(),
-    thoughtId: uuid('thought_id')
-      .references(() => thoughts.id, { onDelete: 'cascade' })
-      .notNull(),
-    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull()
-  },
-  (table) => [index().on(table.userId), index().on(table.thoughtId)]
 );
 
 export const follows = pgTable(
@@ -114,7 +101,6 @@ export const follows = pgTable(
 
 export const profilesRelations = relations(profiles, ({ many }) => ({
   thoughts: many(thoughts),
-  resonances: many(resonances),
   echoes: many(echoes),
   following: many(follows, { relationName: 'follower' }),
   followers: many(follows, { relationName: 'following' })
@@ -125,19 +111,7 @@ export const thoughtsRelations = relations(thoughts, ({ one, many }) => ({
     fields: [thoughts.userId],
     references: [profiles.id]
   }),
-  resonances: many(resonances),
   echoes: many(echoes)
-}));
-
-export const resonancesRelations = relations(resonances, ({ one }) => ({
-  user: one(profiles, {
-    fields: [resonances.userId],
-    references: [profiles.id]
-  }),
-  thought: one(thoughts, {
-    fields: [resonances.thoughtId],
-    references: [thoughts.id]
-  })
 }));
 
 export const echoesRelations = relations(echoes, ({ one }) => ({
