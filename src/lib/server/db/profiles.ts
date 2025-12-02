@@ -10,6 +10,11 @@ export async function createProfile(userId: string, name: string) {
   });
 }
 
+export async function profileExists(userId: string) {
+  const [row] = await db.select().from(profiles).where(eq(profiles.id, userId));
+  return row !== undefined;
+}
+
 export async function updateProfile(userId: string, data: Partial<typeof profiles.$inferInsert>) {
   return await db.update(profiles).set(data).where(eq(profiles.id, userId)).returning();
 }

@@ -19,8 +19,8 @@ export async function getEchoesByThoughtId(thoughtId: string): Promise<APIRespon
   return response.json();
 }
 
-export async function deleteEcho(thought_id): Promise<APIResponse<null>> {
-  const response = await fetch(`/api/echo/${thought_id}`, {
+export async function deleteEcho(thoughtId: string): Promise<APIResponse<null>> {
+  const response = await fetch(`/api/echo/${thoughtId}`, {
     method: 'DELETE'
   });
   return response.json();

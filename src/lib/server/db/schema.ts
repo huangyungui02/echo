@@ -8,7 +8,8 @@ import {
   uuid,
   varchar,
   vector,
-  unique
+  unique,
+  jsonb
 } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 
@@ -99,11 +100,70 @@ export const follows = pgTable(
   ]
 );
 
+export const conversations = pgTable(
+  'conversations',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+    lastMessageSequence: integer('last_message_sequence').default(0).notNull()
+  },
+  (table) => [index('conversations_last_message_sequence_idx').on(table.lastMessageSequence)]
+);
+
+export const conversationMembers = pgTable(
+  'conversation_members',
+  {
+    conversationId: uuid('conversation_id')
+      .references(() => conversations.id, { onDelete: 'cascade' })
+      .notNull(),
+    userId: uuid('user_id')
+      .references(() => profiles.id, { onDelete: 'cascade' })
+      .notNull(),
+    soulerId: uuid('souler_id')
+      .references(() => profiles.id, { onDelete: 'cascade' })
+      .notNull(),
+    lastReadSequence: integer('last_read_sequence').default(0).notNull()
+  },
+  (table) => [
+    primaryKey({
+      name: 'conversation_members_pkey',
+      columns: [table.conversationId, table.userId]
+    }),
+    index('conversation_members_conversation_idx').on(table.conversationId),
+    index('conversation_members_user_idx').on(table.userId)
+  ]
+);
+
+export const conversationMessages = pgTable(
+  'conversation_messages',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    conversationId: uuid('conversation_id')
+      .references(() => conversations.id, { onDelete: 'cascade' })
+      .notNull(),
+    text: text('text').notNull(),
+    senderId: uuid('sender_id')
+      .references(() => profiles.id, { onDelete: 'cascade' })
+      .notNull(),
+    receiverId: uuid('receiver_id')
+      .references(() => profiles.id, { onDelete: 'cascade' })
+      .notNull(),
+    sequence: integer('sequence').default(0).notNull(),
+    metadata: jsonb('metadata'),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull()
+  },
+  (table) => [
+    index('conversation_messages_conversation_idx').on(table.conversationId),
+    index('conversation_messages_sequence_idx').on(table.sequence)
+  ]
+);
+
 export const profilesRelations = relations(profiles, ({ many }) => ({
   thoughts: many(thoughts),
   echoes: many(echoes),
   following: many(follows, { relationName: 'follower' }),
-  followers: many(follows, { relationName: 'following' })
+  followers: many(follows, { relationName: 'following' }),
+  conversationMembers: many(conversationMembers)
 }));
 
 export const thoughtsRelations = relations(thoughts, ({ one, many }) => ({
@@ -135,5 +195,36 @@ export const followsRelations = relations(follows, ({ one }) => ({
     fields: [follows.followingId],
     references: [profiles.id],
     relationName: 'following'
+  })
+}));
+
+export const conversationsRelations = relations(conversations, ({ many }) => ({
+  messages: many(conversationMessages),
+  members: many(conversationMembers)
+}));
+
+export const conversationMessagesRelations = relations(conversationMessages, ({ one }) => ({
+  conversation: one(conversations, {
+    fields: [conversationMessages.conversationId],
+    references: [conversations.id]
+  }),
+  sender: one(profiles, {
+    fields: [conversationMessages.senderId],
+    references: [profiles.id]
+  })
+}));
+
+export const conversationMembersRelations = relations(conversationMembers, ({ one }) => ({
+  conversation: one(conversations, {
+    fields: [conversationMembers.conversationId],
+    references: [conversations.id]
+  }),
+  user: one(profiles, {
+    fields: [conversationMembers.userId],
+    references: [profiles.id]
+  }),
+  souler: one(profiles, {
+    fields: [conversationMembers.soulerId],
+    references: [profiles.id]
   })
 }));

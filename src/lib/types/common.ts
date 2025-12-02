@@ -74,3 +74,31 @@ export type ChatHistory = {
   role: 'user' | 'assistant';
   content: string;
 };
+
+export type Conversation = {
+  id: string;
+  soulerId: string;
+  soulerName: string;
+  soulerAvatarUrl: string;
+  unreadCount: number;
+  message: string;
+  updatedAt: string;
+};
+
+export type ConversationMessage = {
+  id: string;
+  senderId: string;
+  text: string;
+  metadata?: Record<string, unknown>;
+  createdAt: string;
+};
+
+export type SubscriptionMessage = {
+  id: string;
+  senderId: string;
+  receiverId: string;
+  conversationId: string;
+  text: string;
+  metadata?: Record<string, unknown>;
+  createdAt: string;
+};

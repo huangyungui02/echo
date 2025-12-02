@@ -1,6 +1,16 @@
 <script lang="ts">
   import { goto, invalidate } from '$app/navigation';
-  import { Sparkles, Disc2, User, LogOut, Settings, ChevronUp, Pencil } from '@lucide/svelte';
+  import {
+    Sparkles,
+    Disc2,
+    Users,
+    LogOut,
+    Settings,
+    ChevronUp,
+    Pencil,
+    House,
+    User
+  } from '@lucide/svelte';
   import * as Sidebar from '$lib/components/ui/sidebar';
   import { Avatar, AvatarImage, AvatarFallback } from '$lib/components/ui/avatar';
   import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
@@ -26,6 +36,12 @@
       icon: Sparkles
     },
     {
+      href: '/connect',
+      title: '连接',
+      subtitle: '与灵魂旅人相伴',
+      icon: Users
+    },
+    {
       href: '/inspiration',
       title: '灵感',
       subtitle: '表达真实的自己',
@@ -35,7 +51,7 @@
       href: '/profile',
       title: '心舍',
       subtitle: '你的灵魂之所',
-      icon: User
+      icon: House
     }
   ];
 
@@ -139,7 +155,6 @@
   </Sidebar.Root>
 {/snippet}
 
-<!-- 其他页面显示侧边栏 -->
 <Sidebar.Provider>
   <ModeWatcher />
   {@render sidebar()}

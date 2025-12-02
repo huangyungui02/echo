@@ -1,4 +1,5 @@
-import { createEcho, deleteEcho } from '$lib/server/db/echoes';
+import { deleteEcho } from '$lib/server/db/echoes';
+import { createEchoService } from '$lib/server/services/echoes';
 import { getEchoesByThoughtIdService } from '$lib/server/services/echoes';
 import type { RequestHandler } from './$types';
 import { json } from '@sveltejs/kit';
@@ -6,7 +7,7 @@ import { json } from '@sveltejs/kit';
 export const POST: RequestHandler = async ({ request, locals: { user }, params }) => {
   try {
     const { content }: { content: string } = await request.json();
-    const res = await createEcho(user!.id, params.thoughtId, content);
+    const res = await createEchoService(user!.id, params.thoughtId, content);
     return json({ data: res });
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';

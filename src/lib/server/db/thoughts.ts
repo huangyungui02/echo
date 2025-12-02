@@ -143,3 +143,11 @@ export async function matchThoughts({
     .limit(matchCount);
   return results;
 }
+
+export async function getUserIdByThoughtId(thoughtId: string): Promise<string> {
+  const [thought] = await db
+    .select({ userId: thoughts.userId })
+    .from(thoughts)
+    .where(eq(thoughts.id, thoughtId));
+  return thought.userId;
+}

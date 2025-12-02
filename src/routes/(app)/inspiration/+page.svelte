@@ -3,7 +3,7 @@
   import { Button } from '$lib/components/ui/button';
   import { Send, PenTool } from '@lucide/svelte';
   import { createThought } from '$lib/api/thought';
-  import { inspirationState } from '../shared.svelte';
+  import { inspirationState } from './shared.svelte';
 
   async function handlePublish() {
     if (!inspirationState.inputValue.trim()) return;

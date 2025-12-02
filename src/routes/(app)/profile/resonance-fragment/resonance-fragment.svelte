@@ -43,7 +43,7 @@
     <Card.Root class="w-full">
       <Card.Header>
         <div class="flex w-full items-center justify-between">
-          <span class="font-echo text-xl font-medium">{resonance.title}</span>
+          <span class="font-echo text-lg font-medium">{resonance.title}</span>
           <div class="flex items-center gap-2">
             <span class="text-muted-foreground"
               >{new Date(resonance.updatedAt).toLocaleString()}</span
